@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 7: The Fundamental Domain | From Euclid to Ramanujan</title>
+<meta name="description" content="Lesson 7 of a guided tour of Dr Phil's master's thesis on Ramanujan's tau-function: the fundamental domain of the modular group, the keyhole-shaped region that plays the part of the interval from 0 to 2 pi for the sine function. Drop a point anywhere and watch it fold back in." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23f2f4f6' stroke-width='1.6'/%3E%3Cpath d='M6 9 A11 11 0 0 1 26 9' fill='none' stroke='%2358d3c9' stroke-width='1.8'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wide">
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="Lesson 7 logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M3 27 H29" stroke="var(--color-text)" stroke-width="1.5"/>
+        <path d="M12 4 V17 A6 6 0 0 1 20 17 V4" stroke="var(--c-a)" stroke-width="1.6" fill="var(--c-a)" fill-opacity="0.35"/>
+        <path d="M24 24 C 22 16, 18 14, 16.5 19" stroke="var(--c-b)" stroke-width="1.4" fill="none"/>
+        <circle cx="24" cy="24" r="1.8" fill="var(--c-c)"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Lesson 7: The Fundamental Domain</span>
+        <span class="brand-sub">From Euclid to Ramanujan, a guided tour</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-wrap">
+      <svg id="stage" viewBox="-2.2 -2.15 4.4 2.3" aria-label="The upper half-plane with the fundamental domain F. Tap to drop a point and watch it fold back into F.">
+        <g id="hpLayer"></g>
+      </svg>
+    </section>
+
+    <aside class="panel">
+
+      <div class="panel-section">
+        <h2 class="panel-title">Drop a point anywhere</h2>
+        <p class="mode-help">
+          Tap anywhere in the half-plane. The orange point then folds back into the keyhole
+          <strong>F</strong> using only the two moves from Lesson 6: <strong>slides</strong>
+          z &rarr; z + n and the <strong>flip</strong> z &rarr; &minus;1/z.
+        </p>
+        <select class="example" id="example" aria-label="Try an example point">
+          <option value="">Or try one of these&hellip;</option>
+          <option value="far">A point far to the right</option>
+          <option value="half">Just above &frac12; (very low)</option>
+          <option value="third">Just above &#8531; (very low)</option>
+          <option value="twofifths">Just above &#8536; (very low)</option>
+          <option value="root2">Just above &radic;2 &minus; 1 (very low)</option>
+          <option value="wall">On the left wall of F</option>
+          <option value="arc">On the left half of the arc</option>
+        </select>
+        <label class="check"><input type="checkbox" id="stepToggle" /> <span>One move at a time</span></label>
+        <button class="btn btn-ghost" id="nextBtn" type="button" disabled style="margin-top:0.4rem">Next move</button>
+        <label class="check"><input type="checkbox" id="startToggle" checked /> <span>Show the tile the point started in</span></label>
+        <div class="legend">
+          <span><i></i>Edges that belong to F</span>
+          <span><i class="dash"></i>Edges glued to the solid ones</span>
+          <span><i class="dot"></i>Where the point started</span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">The journey home</h2>
+        <div class="readout">
+          <p class="mode-help" id="status"></p>
+          <ol class="steps" id="steps"></ol>
+          <div class="readout-row" style="margin-top:0.6rem"><span class="pair-label">All the moves as one matrix</span></div>
+          <div class="matrix" aria-label="The matrix that carries the point into F"><span id="mA"></span><span id="mB"></span><span id="mC"></span><span id="mD"></span></div>
+          <div class="readout-row highlight" style="margin-top:0.6rem"><span class="pair-label" id="check"></span></div>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+
+      <p class="kicker">From Euclid to Ramanujan &middot; Lesson 7 of 18</p>
+      <h1>The fundamental domain: one keyhole holds everything</h1>
+      <p class="lede">The sine function only needs to be known from 0 to 2&pi;; everything else is a copy. The modular group has its own version of that interval, a keyhole-shaped region called the fundamental domain. Every point of the half-plane folds back into it, and only one way.</p>
+
+      <h2>The recap</h2>
+      <p>
+        In Lesson 6 we met the modular group &Gamma;: the maps (az + b)/(cz + d) with whole
+        numbers a, b, c, d and ad &minus; bc = 1. It is built from two moves,
+        <strong>T: z &rarr; z + 1</strong> and <strong>S: z &rarr; &minus;1/z</strong>, and its copies of
+        one small shape F tile the whole upper half-plane.
+      </p>
+
+      <h2>The interval from 0 to 2&pi;</h2>
+      <p>
+        The thesis starts Chapter 3 with the sine function. Sliding by 2&pi; does not change it, so
+        everything sine does is already contained in one interval, 0 to 2&pi;. Copy that interval
+        along the line and you have the whole function. The thesis calls the interval the
+        "fundamental domain" for sine.
+      </p>
+      <p>
+        For the modular group the slides are replaced by all the maps in &Gamma;. Two points are
+        <strong>equivalent</strong> if some map in &Gamma; carries one to the other. A
+        fundamental domain is a region that holds exactly one point from each family of
+        equivalent points, apart from some sharing on its edges.
+      </p>
+
+      <h2>The keyhole</h2>
+      <p>
+        The thesis proves (Theorem 60 in Section 3.6.1, following Gunning) that the region
+      </p>
+      <p style="text-align:center"><strong>F: |z| &gt; 1 and &minus;&frac12; &lt; Re z &lt; &frac12;</strong></p>
+      <p>
+        is a fundamental domain. It is the region above the unit circle, between the walls
+        Re z = &minus;&frac12; and Re z = &frac12;, rising forever. In hyperbolic terms it is a triangle with
+        two corners at &rho;&sup2; = e<sup>2&pi;i/3</sup> and &rho; = e<sup>&pi;i/3</sup> and a third corner
+        infinitely far up.
+      </p>
+
+      <h2>Every point folds back in</h2>
+      <p>
+        Appendix B of the thesis proves this in steps, and the companion page acts them out.
+      </p>
+      <p>
+        <strong>Slide</strong> the point sideways by a whole number until it lies between the walls.
+        <strong>If it is inside the unit circle, flip it</strong> with z &rarr; &minus;1/z. A flip
+        always lifts a point inside the circle higher, because the height of &minus;1/z is the old
+        height divided by |z|&sup2;. Then slide again, and repeat.
+      </p>
+      <p>
+        Why does this stop? The thesis shows that a point has only finitely many copies higher
+        than itself. Each flip takes a strictly higher copy, so the flips must run out, and when
+        they do the point is between the walls and outside the circle: it is in F.
+      </p>
+
+      <h2>And only one way</h2>
+      <p>
+        The second half of the proof shows that no two different points inside F are
+        equivalent. The edges are the exception, and they come in matched pairs: T glues the left
+        wall to the right wall, and S glues the left half of the arc to the right half. The thesis
+        keeps one of each pair (the solid edges on the page) and drops the other (the dashed
+        ones), so that every point has exactly one representative.
+      </p>
+      <p>
+        Glue those edges together and the keyhole closes up like a bag with a drawstring: a
+        sphere with one point missing, high up at the top. The thesis adds that point, the cusp
+        at i&infin;, to finish the sphere.
+      </p>
+
+      <h2>Why it matters</h2>
+      <p>
+        A function that is unchanged by T and S only needs to be known on F, just as sine only
+        needs to be known from 0 to 2&pi;. Counting zeros, measuring area and building modular
+        forms in the later lessons all happen on this one keyhole.
+      </p>
+
+      <div class="for-maths">
+        <h2>For the mathematicians</h2>
+        <p>
+          The thesis (Section 3.6 and Appendix B) works with the half-open set
+          D = {z : |z| &ge; 1, &minus;&frac12; &lt; Re z &le; &frac12;, and Re z &ge; 0 if |z| = 1}, which
+          meets every &Gamma;-orbit exactly once.
+        </p>
+        <p>
+          Existence: by Gunning's lemma (Lemma 58 in the thesis) there are only finitely many integer pairs (c, d) with
+          |cz + d| &le; 1, so by Im(&gamma;z) = Im z / |cz + d|&sup2; an orbit has a point z<sub>0</sub> of
+          maximal height. If |z<sub>0</sub>| &lt; 1 then Im(Sz<sub>0</sub>) = Im z<sub>0</sub> / |z<sub>0</sub>|&sup2;
+          would be higher, so |z<sub>0</sub>| &ge; 1, and a translation keeps that while moving the
+          point into the strip. The page runs exactly this as an algorithm, labelling each move
+          with the step of Appendix B it carries out.
+        </p>
+        <p>
+          Uniqueness: if c &ne; 0 then |cz + d|&sup2; &ge; c&sup2; &minus; |cd| + d&sup2; &ge; 1 for z in D, with
+          equality only on the boundary, so such a &gamma; never raises a point of D. Applying this
+          to &gamma; and &gamma;&#8315;&sup1; forces c = 0 for equivalent interior points, and then
+          &gamma; = &plusmn;T<sup>b</sup> with b = 0. The boundary cases leave only the stabilisers:
+          &plusmn;S at i, and the order-3 elements at &rho; and &rho;&sup2; (Apostol, pages 30&ndash;34;
+          Ahlfors, Theorem 2, pages 268&ndash;269).
+        </p>
+      </div>
+
+      <h2>Something to think about</h2>
+      <p>
+        On the companion page, try the three examples "just above &frac12;", "just above &#8531;" and "just
+        above &#8536;". Each starts at height 0.001. Where does each one land, and how high? Can you
+        predict the landing height from the fraction?
+      </p>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Philip Bos, <em>On Ramanujan's &tau;-function, Modular Forms and Hecke Operators</em>, MSc thesis, School of Mathematics and Statistics, University of Sydney, 2017, Chapter 3 and Appendix B.</li>
+        <li>R. C. Gunning, <em>Lectures on Modular Forms</em>, Annals of Mathematics Studies 48, Princeton University Press, Princeton, 1962.</li>
+        <li>T. M. Apostol, <em>Modular Functions and Dirichlet Series in Number Theory</em>, 2nd ed., Springer-Verlag, New York, 1990, pages 30&ndash;34.</li>
+        <li>L. V. Ahlfors, <em>Complex Analysis</em>, 3rd ed., McGraw-Hill, 1979, Theorem 2, pages 268&ndash;269.</li>
+        <li>J.-P. Serre, <em>A Course in Arithmetic</em>, Graduate Texts in Mathematics 7, Springer-Verlag, New York, 1973, Chapter VII.</li>
+      </ol>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a href="../06-modular-group/">&larr; Lesson 6: The modular group</a>
+        <span>Next: Elliptic functions (coming soon)</span>
+      </nav>
+
+    </div>
+  </article>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
