@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 8: Elliptic Functions | From Euclid to Ramanujan</title>
+<meta name="description" content="Lesson 8 of a guided tour of Dr Phil's master's thesis on Ramanujan's tau-function: from functions that repeat in one direction to elliptic functions, which repeat in two. A colour picture of Weierstrass's p repeating over a lattice you can drag." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23f2f4f6' stroke-width='1.6'/%3E%3Cpath d='M6 9 A11 11 0 0 1 26 9' fill='none' stroke='%2358d3c9' stroke-width='1.8'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wide">
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="Lesson 8 logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M4 8 H22 L28 24 H10 Z" stroke="var(--color-text)" stroke-width="1.4" fill="var(--c-a)" fill-opacity="0.3"/>
+        <circle cx="4" cy="8" r="2" fill="var(--c-b)"/><circle cx="22" cy="8" r="2" fill="var(--c-b)"/>
+        <circle cx="10" cy="24" r="2" fill="var(--c-b)"/><circle cx="28" cy="24" r="2" fill="var(--c-b)"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Lesson 8: Elliptic Functions</span>
+        <span class="brand-sub">From Euclid to Ramanujan, a guided tour</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-wrap">
+      <div class="plane">
+        <canvas id="cv" aria-hidden="true"></canvas>
+        <svg id="ov" viewBox="-3 -2 6 4" aria-label="A colour picture of a function of a complex variable. With two periods, the picture repeats over a lattice of parallelograms."></svg>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <div class="panel-section">
+        <h2 class="panel-title">Repeat in one direction, or two</h2>
+        <div class="mode-tabs two" role="group" aria-label="How many periods">
+          <button class="btn btn-ghost" type="button" data-mode="single" aria-pressed="false">One period</button>
+          <button class="btn btn-ghost" type="button" data-mode="two" aria-pressed="true">Two periods</button>
+        </div>
+        <p class="mode-help" id="modeHelp"></p>
+        <label class="check"><input type="checkbox" id="zpToggle" checked /> <span>Mark the zeros and poles</span></label>
+        <label class="check" data-only="two"><input type="checkbox" id="gridToggle" checked /> <span>Show the lattice</span></label>
+        <label class="check" data-only="two"><input type="checkbox" id="canonToggle" /> <span>Show the shortest basis (yellow)</span></label>
+        <div class="key">
+          <span>Colour shows the angle of f(z): red where f(z) is positive, cyan where it is negative.</span>
+          <span><span class="sw z"></span>Zero: the colours swirl into black</span>
+          <span><span class="sw p"></span>Pole: the colours swirl into white</span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">What you see</h2>
+        <div class="readout">
+          <p class="ro" id="ro"></p>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+
+      <p class="kicker">From Euclid to Ramanujan &middot; Lesson 8 of 18</p>
+      <h1>Elliptic functions: repeating in two directions</h1>
+      <p class="lede">Sine repeats along a line. A function of a complex variable can do better: it can repeat in two different directions at once, tiling the whole plane with copies of one parallelogram. These are the elliptic functions, and they lead straight back to the keyhole of Lesson 7.</p>
+
+      <h2>The recap</h2>
+      <p>
+        In Lesson 7 every point of the half-plane folded back into the keyhole F, just as every
+        angle folds back into the interval from 0 to 2&pi;. Chapter 4 of the thesis now turns from the
+        modular group to functions, starting with the ones that repeat.
+      </p>
+
+      <h2>One direction</h2>
+      <p>
+        A function f has a <strong>period</strong> &omega; if f(z + &omega;) = f(z). The exponential
+        e<sup>z</sup> has period 2&pi;i, and sin z and cos z have period 2&pi;. The simplest function
+        with period &omega; is e<sup>2&pi;iz/&omega;</sup>, and the thesis shows that every function with
+        period &omega; is built from it. In particular such a function has a Fourier series, a sum of
+        powers of e<sup>2&pi;iz/&omega;</sup>. Keep that in mind: those Fourier series come back, with
+        Ramanujan's &tau;(n) as their coefficients.
+      </p>
+      <p>
+        On the companion page, the "One period" picture shows tan(&pi;z/&omega;). Its zeros and poles
+        sit in a single row, and everything it does is contained in one strip.
+      </p>
+
+      <h2>Two directions, but no more</h2>
+      <p>
+        Collect all the periods of a function into one set. The thesis proves (Theorem 69) that this
+        set can only be one of three things: no periods at all, the multiples of a single period,
+        or a <strong>lattice</strong> m&omega;&#8321; + n&omega;&#8322;, made from two periods pointing in
+        different directions. Three independent directions are impossible.
+      </p>
+      <p>
+        A function with a lattice of periods, and no worse trouble than poles, is called
+        <strong>elliptic</strong>. It is completely known once it is known on one
+        <strong>period parallelogram</strong>, with corners a, a + &omega;&#8321;, a + &omega;&#8321; + &omega;&#8322;
+        and a + &omega;&#8322;. On the companion page that parallelogram is drawn over the picture, and
+        you can watch the colours repeat in every copy of it.
+      </p>
+
+      <h2>The rules every elliptic function obeys</h2>
+      <p>
+        Repeating in two directions is a heavy demand, and it forces some striking rules (Section
+        4.2.6 of the thesis):
+      </p>
+      <ol>
+        <li>An elliptic function with no poles is constant. It would be bounded on one parallelogram, so bounded everywhere, and Liouville's theorem leaves only constants (Theorem 79).</li>
+        <li>So a non-constant one must have poles, and in fact at least two of them, counted with multiplicity, in each parallelogram (Corollary 81).</li>
+        <li>It has exactly as many zeros as poles in each parallelogram (Theorem 83).</li>
+        <li>Add up the zeros, add up the poles: the two sums differ by a lattice point (Theorem 85).</li>
+      </ol>
+      <p>
+        The function on the page is Weierstrass's &weierp; ("p"), the simplest elliptic function, which
+        Lesson 9 builds properly. In each parallelogram it has one pole counted twice and two zeros,
+        and the panel checks the last rule live as you drag.
+      </p>
+
+      <h2>Back to the keyhole</h2>
+      <p>
+        A lattice has many pairs of periods that build it. The thesis shows (Theorem 72) that you
+        can always choose a pair, &omega;&#8321; and &omega;&#8322;, whose ratio &tau; = &omega;&#8322;/&omega;&#8321;
+        satisfies exactly the conditions of Lesson 7: it lies in the keyhole F. Changing to a different
+        pair changes &tau; by a map from the modular group.
+      </p>
+      <p>
+        So <strong>each point of the keyhole is the shape of one lattice</strong>. That is why the
+        modular group sits at the centre of the thesis. Tick "Show the shortest basis" on the page,
+        drag the periods around, and watch the panel fold the lattice's shape back into F.
+      </p>
+
+      <div class="for-maths">
+        <h2>For the mathematicians</h2>
+        <p>
+          The thesis follows Ahlfors, Chapter 7. A periodic meromorphic f with period &omega; is
+          F(e<sup>2&pi;iz/&omega;</sup>) for a unique meromorphic F (Theorem 65), giving the Fourier
+          development f(z) = &Sigma; c<sub>n</sub>e<sup>2&pi;inz/&omega;</sup> in a parallel strip (Theorem 67).
+          The period module of a non-constant meromorphic function is discrete (Lemma 68), hence
+          {0}, &#8484;&omega;, or &#8484;&omega;&#8321; + &#8484;&omega;&#8322; with Im(&omega;&#8322;/&omega;&#8321;) &ne; 0 (Theorem 69).
+          The canonical basis (Theorem 72) has &tau; = &omega;&#8322;/&omega;&#8321; with Im &tau; &gt; 0,
+          &minus;&frac12; &lt; Re &tau; &le; &frac12;, |&tau;| &ge; 1 and Re &tau; &ge; 0 if |&tau;| = 1, which is the set D
+          of Appendix B, and &tau; is unique.
+        </p>
+        <p>
+          The proofs of Theorems 80, 83 and 85 integrate f, f&prime;/f and zf&prime;/f around
+          &part;P<sub>a</sub>, with a chosen so that no zero or pole lies on the boundary. Opposite sides
+          cancel by periodicity, except for zf&prime;/f, where they leave &omega;&#8322; or &omega;&#8321; times a
+          winding number. The page draws &weierp; from Jacobi's theta functions,
+          &weierp;(z) = e&#8323; + [&pi;&theta;&#8322;(0)&theta;&#8323;(0)&theta;&#8324;(&pi;z)/&theta;&#8321;(&pi;z)]&sup2; for the
+          lattice &#8484; + &tau;&#8484; (DLMF 23.6.7), after first reducing &tau; into F. The zeros are found by
+          Newton's method.
+        </p>
+      </div>
+
+      <h2>A little history</h2>
+      <p>
+        As the thesis recounts, elliptic functions were first found by Niels Henrik Abel as the
+        inverses of elliptic integrals, which arise in measuring the arc length of an ellipse; hence
+        the name. Carl Gustav Jacobi developed the theory, and Karl Weierstrass found the single
+        function &weierp; from which all the others can be built.
+      </p>
+
+      <h2>Something to think about</h2>
+      <p>
+        Drag &omega;&#8322; slowly towards i, so that the lattice becomes a grid of squares, and watch the two
+        black zeros. What happens to them, and what is special about the square lattice?
+      </p>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Philip Bos, <em>On Ramanujan's &tau;-function, Modular Forms and Hecke Operators</em>, MSc thesis, School of Mathematics and Statistics, University of Sydney, 2017, Chapter 4 (Sections 4.1 and 4.2).</li>
+        <li>L. V. Ahlfors, <em>Complex Analysis</em>, 3rd ed., McGraw-Hill, 1979, pages 263&ndash;278.</li>
+        <li>T. M. Apostol, <em>Modular Functions and Dirichlet Series in Number Theory</em>, 2nd ed., Springer-Verlag, New York, 1990, Chapter 1.</li>
+        <li>NIST Digital Library of Mathematical Functions, <a href="https://dlmf.nist.gov/23.6">&sect;23.6, Relations to other functions</a>, equations 23.6.4 and 23.6.7.</li>
+      </ol>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a href="../07-fundamental-domain/">&larr; Lesson 7: The fundamental domain</a>
+        <span>Next: Weierstrass and the discriminant &Delta; (coming soon)</span>
+      </nav>
+
+    </div>
+  </article>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
