@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 9: Weierstrass and the Discriminant | From Euclid to Ramanujan</title>
+<meta name="description" content="Lesson 9 of a guided tour of Dr Phil's master's thesis on Ramanujan's tau-function: Weierstrass's p, the numbers g2 and g3 that describe a lattice, and the discriminant Delta = g2^3 - 27 g3^2, which is never zero. Drag the lattice shape and watch them change." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23f2f4f6' stroke-width='1.6'/%3E%3Cpath d='M6 9 A11 11 0 0 1 26 9' fill='none' stroke='%2358d3c9' stroke-width='1.8'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wide">
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="Lesson 9 logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M3 22 C 9 4, 14 4, 16 16 S 24 28, 29 10" stroke="var(--color-text)" stroke-width="1.6" fill="none"/>
+        <path d="M2 16 H30" stroke="var(--color-text-faint)" stroke-width="1"/>
+        <circle cx="5.6" cy="16" r="2" fill="var(--c-c)"/><circle cx="16" cy="16" r="2" fill="var(--c-c)"/><circle cx="26.4" cy="16" r="2" fill="var(--c-c)"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Lesson 9: Weierstrass and the Discriminant</span>
+        <span class="brand-sub">From Euclid to Ramanujan, a guided tour</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-wrap">
+      <div class="plane">
+        <canvas id="cv" aria-hidden="true"></canvas>
+        <svg id="ov" viewBox="-1.5 -2 3 2" aria-label="The upper half-plane, coloured by g2, g3 or Delta. Drag the point tau to change the shape of the lattice."></svg>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <div class="panel-section">
+        <h2 class="panel-title">Reshape the lattice</h2>
+        <div class="mode-tabs" role="group" aria-label="Colour the half-plane by">
+          <button class="btn btn-ghost" type="button" data-fn="g2" aria-pressed="false">g&#8322;</button>
+          <button class="btn btn-ghost" type="button" data-fn="g3" aria-pressed="false">g&#8323;</button>
+          <button class="btn btn-ghost" type="button" data-fn="D" aria-pressed="true">&Delta;</button>
+        </div>
+        <p class="mode-help">Drag the white point &tau; anywhere in the picture. The lattice made by 1 and &tau; changes with it.</p>
+        <p class="mode-help" id="fnHelp"></p>
+        <div class="presets">
+          <button class="btn btn-ghost" type="button" data-tau="0,1">Square</button>
+          <button class="btn btn-ghost" type="button" data-tau="0.5,0.8660254037844386">Triangles</button>
+          <button class="btn btn-ghost" type="button" data-tau="0,1.9">Tall</button>
+        </div>
+        <div class="mini-row">
+          <div><svg class="mini" id="latMini" aria-label="The lattice"></svg><div class="mini-cap">The lattice: 1 and &tau;</div></div>
+          <div><svg class="mini" id="rootMini" aria-label="The three roots"></svg><div class="mini-cap">The roots &alpha;, &beta;, &gamma;</div></div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">The numbers</h2>
+        <div class="readout">
+          <p class="ro" id="ro"></p>
+          <p class="mode-help" id="note"></p>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+
+      <p class="kicker">From Euclid to Ramanujan &middot; Lesson 9 of 18</p>
+      <h1>Weierstrass, g&#8322;, g&#8323; and the discriminant &Delta;</h1>
+      <p class="lede">Every lattice comes with two numbers, g&#8322; and g&#8323;, and from them a third, the discriminant &Delta; = g&#8322;&sup3; &minus; 27g&#8323;&sup2;. However you shape the lattice, &Delta; is never zero. That single fact, and the way &Delta; changes as the lattice changes, lead straight to Ramanujan.</p>
+
+      <h2>The recap</h2>
+      <p>
+        Lesson 8 met elliptic functions: functions that repeat over a lattice. It also showed that
+        such a function needs at least two poles in each parallelogram.
+      </p>
+
+      <h2>Weierstrass's &weierp;</h2>
+      <p>
+        Weierstrass built the simplest possible one: a double pole at each lattice point and nothing
+        else. The thesis (Theorem 4.4.1) shows there is exactly one such function once it is
+        normalised, written &weierp; ("p"):
+      </p>
+      <p style="text-align:center">&weierp;(z) = 1/z&sup2; + &Sigma; [ 1/(z &minus; &omega;)&sup2; &minus; 1/&omega;&sup2; ],</p>
+      <p>
+        the sum running over every lattice point &omega; except 0. It is the rainbow picture from
+        Lesson 8.
+      </p>
+
+      <h2>A cubic hiding inside</h2>
+      <p>
+        The surprise (Theorems 4.4.4 and 4.4.6) is that &weierp; obeys a simple equation:
+      </p>
+      <p style="text-align:center"><strong>(&weierp;&prime;)&sup2; = 4&weierp;&sup3; &minus; g&#8322;&weierp; &minus; g&#8323;</strong></p>
+      <p>
+        The two numbers g&#8322; and g&#8323; depend only on the lattice. They are sums over all its
+        points: g&#8322; = 60 &Sigma; 1/&omega;&#8308; and g&#8323; = 140 &Sigma; 1/&omega;&#8310;. And every
+        elliptic function for the lattice can be made from &weierp; and &weierp;&prime;.
+      </p>
+      <p>
+        The cubic 4w&sup3; &minus; g&#8322;w &minus; g&#8323; has three roots, and they are the values of &weierp; at
+        the three half-periods: &alpha; = &weierp;(&omega;&#8321;/2), &beta; = &weierp;(&omega;&#8322;/2) and
+        &gamma; = &weierp;((&omega;&#8321; + &omega;&#8322;)/2) (Theorem 4.4.10).
+      </p>
+
+      <h2>The discriminant</h2>
+      <p>
+        You already know one discriminant: b&sup2; &minus; 4ac tells you whether a quadratic has a repeated
+        root. A cubic has one too (Section 4.5). For our cubic it works out to 16 times
+      </p>
+      <p style="text-align:center"><strong>&Delta; = g&#8322;&sup3; &minus; 27g&#8323;&sup2;</strong>,</p>
+      <p>
+        and &Delta; = 0 exactly when two of the roots coincide. But the three roots are
+        <em>always</em> different, because &weierp; takes each of those values only at its own
+        half-period (Theorem 4.4.10). So <strong>&Delta; is never zero</strong>, whatever the
+        lattice.
+      </p>
+
+      <h2>One number for each shape</h2>
+      <p>
+        Scaling a lattice by &lambda; scales g&#8322; by &lambda;&#8315;&#8308;, g&#8323; by &lambda;&#8315;&#8310; and
+        &Delta; by &lambda;&#8315;&sup1;&sup2; (Section 4.6). So the thesis scales every lattice to have
+        periods 1 and &tau;, and treats g&#8322;, g&#8323; and &Delta; as functions of the single point &tau;
+        in the upper half-plane. That is the picture on the companion page: drag &tau; and watch the
+        colours. g&#8322; vanishes at &rho;, the lattice of equilateral triangles; g&#8323; vanishes at i,
+        the square lattice; &Delta; vanishes nowhere. It only fades towards zero at the edges of the
+        picture: far up, and at the fractions on the real axis, which the modular group carries
+        to the top.
+      </p>
+
+      <h2>Where Ramanujan comes in</h2>
+      <p>
+        &Delta; repeats when &tau; moves to &tau; + 1, so it has a Fourier series like the ones in
+        Lesson 8. The thesis (Theorem 4.9.1) writes it as
+      </p>
+      <p style="text-align:center">&Delta;(&tau;) = (2&pi;)&sup1;&sup2; &Sigma; &tau;(n) q<sup>n</sup>, &nbsp; q = e<sup>2&pi;i&tau;</sup>,</p>
+      <p>
+        with whole-number coefficients 1, &minus;24, 252, &minus;1472, 4830, &hellip;. Those coefficients
+        are <strong>Ramanujan's &tau;-function</strong>, the subject of the thesis's title. The rest of
+        the tour is about them.
+      </p>
+
+      <div class="for-maths">
+        <h2>For the mathematicians</h2>
+        <p>
+          With G&#8322;&#8342; = &Sigma;&prime; &omega;&#8315;&sup2;&#7503;, the Laurent expansion at 0 is
+          &weierp;(z) = z&#8315;&sup2; + &Sigma;&#8342;&#8805;&#8321; (2k + 1)G&#8322;&#8342;&#8330;&#8322; z&sup2;&#7503; (Theorem 4.4.3).
+          Comparing the expansions of (&weierp;&prime;)&sup2; and 4&weierp;&sup3; leaves an elliptic function with no
+          pole, hence constant (Theorem 4.4.4), giving g&#8322; = 60G&#8324; and g&#8323; = 140G&#8326;.
+          Differentiating gives &weierp;&Prime; = 6&weierp;&sup2; &minus; g&#8322;/2, and comparing coefficients expresses
+          every G&#8322;&#8342; as a polynomial in g&#8322; and g&#8323; with positive rational coefficients
+          (Theorem 4.4.13).
+        </p>
+        <p>
+          The values &weierp;(&omega;/2) at the half-periods are distinct: if two were equal,
+          &weierp; &minus; &alpha; would have a double zero at two points, four zeros against a pole of order 2,
+          contradicting Theorem 4.2.16. The discriminant of 4w&sup3; &minus; g&#8322;w &minus; g&#8323; is
+          16(g&#8322;&sup3; &minus; 27g&#8323;&sup2;) (Example 4.5.8). By Theorem 4.7.3,
+          g&#8322;(&tau;) = (4&pi;&#8308;/3)(1 + 240&Sigma;&sigma;&#8323;(n)q<sup>n</sup>) and
+          g&#8323;(&tau;) = (8&pi;&#8310;/27)(1 &minus; 504&Sigma;&sigma;&#8325;(n)q<sup>n</sup>).
+        </p>
+        <p>
+          The page computes g&#8322; and g&#8323; from these series, and &Delta; from the product
+          (2&pi;)&sup1;&sup2;q&prod;(1 &minus; q<sup>n</sup>)&sup2;&#8308;. To keep the series fast it first folds &tau; into F,
+          using g&#8322;(&gamma;&tau;) = (c&tau; + d)&#8308;g&#8322;(&tau;), and similarly with powers 6 and 12. The roots come
+          from theta functions (DLMF 23.6.2&ndash;23.6.4), and the panel checks
+          &Delta; = 16(&alpha; &minus; &beta;)&sup2;(&beta; &minus; &gamma;)&sup2;(&gamma; &minus; &alpha;)&sup2; live. The thesis made
+          similar checks of &weierp; with Mathematica (Section 4.10).
+        </p>
+      </div>
+
+      <h2>Something to think about</h2>
+      <p>
+        On the companion page, press "Tall" and then drag &tau; straight up. The panel shows &Delta;
+        shrinking fast, but never reaching zero. Roughly how much smaller does it get each time
+        &tau; climbs by 1? (Hint: look at the first term of the series.)
+      </p>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Philip Bos, <em>On Ramanujan's &tau;-function, Modular Forms and Hecke Operators</em>, MSc thesis, School of Mathematics and Statistics, University of Sydney, 2017, Chapter 4 (Sections 4.4 to 4.10).</li>
+        <li>T. M. Apostol, <em>Modular Functions and Dirichlet Series in Number Theory</em>, 2nd ed., Springer-Verlag, New York, 1990, Chapter 1 (Theorem 1.14, pages 13&ndash;14).</li>
+        <li>L. V. Ahlfors, <em>Complex Analysis</em>, 3rd ed., McGraw-Hill, 1979, Chapter 7.</li>
+        <li>NIST Digital Library of Mathematical Functions, <a href="https://dlmf.nist.gov/23.6">&sect;23.6, Relations to other functions</a>, equations 23.6.2 to 23.6.4.</li>
+      </ol>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a href="../08-elliptic-functions/">&larr; Lesson 8: Elliptic functions</a>
+        <span>Next: Klein's J (coming soon)</span>
+      </nav>
+
+    </div>
+  </article>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
