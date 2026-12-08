@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 11: Modular Forms of Weight k | From Euclid to Ramanujan</title>
+<meta name="description" content="Lesson 11 of a guided tour of Dr Phil's master's thesis on Ramanujan's tau-function: modular forms of weight k, which repeat over the modular group up to a growth factor. The Eisenstein series and the discriminant pictured, with and without the growth factor." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23f2f4f6' stroke-width='1.6'/%3E%3Cpath d='M6 9 A11 11 0 0 1 26 9' fill='none' stroke='%2358d3c9' stroke-width='1.8'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wide">
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="Lesson 11 logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M11 4 V17 A5 5 0 0 1 21 17 V4" stroke="var(--color-text)" stroke-width="1.5" fill="var(--c-a)" fill-opacity="0.3"/>
+        <path d="M4 28 Q 10 20, 16 24 T 28 18" stroke="var(--c-b)" stroke-width="2" fill="none"/>
+        <text x="23" y="12" font-size="9" font-family="monospace" fill="var(--c-c)">k</text>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Lesson 11: Modular Forms of Weight k</span>
+        <span class="brand-sub">From Euclid to Ramanujan, a guided tour</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-wrap">
+      <div class="plane">
+        <canvas id="cv" aria-hidden="true"></canvas>
+        <svg id="ov" viewBox="-1.5 -2 3 2" aria-label="The upper half-plane coloured by a modular form. Tap a point z to see it folded into the keyhole and the growth factor that relates the two values."></svg>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <div class="panel-section">
+        <h2 class="panel-title">Same pattern, scaled</h2>
+        <div class="mode-tabs five" role="group" aria-label="Which modular form">
+          <button class="btn btn-ghost" type="button" data-f="G4" aria-pressed="true">G&#8324;</button>
+          <button class="btn btn-ghost" type="button" data-f="G6" aria-pressed="false">G&#8326;</button>
+          <button class="btn btn-ghost" type="button" data-f="G8" aria-pressed="false">G&#8328;</button>
+          <button class="btn btn-ghost" type="button" data-f="G10" aria-pressed="false">G&#8321;&#8320;</button>
+          <button class="btn btn-ghost" type="button" data-f="D" aria-pressed="false">&Delta;</button>
+        </div>
+        <div class="mode-tabs two" role="group" aria-label="What the colours show" style="margin-top:0.5rem">
+          <button class="btn btn-ghost" type="button" data-view="raw" aria-pressed="true">The form itself</button>
+          <button class="btn btn-ghost" type="button" data-view="cor" aria-pressed="false">Growth factor removed</button>
+        </div>
+        <p class="mode-help" id="viewHelp"></p>
+        <p class="mode-help">Tap anywhere to choose a point z. The yellow point z&prime; is where it folds into the keyhole (Lesson 7).</p>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">The numbers</h2>
+        <div class="readout">
+          <p class="ro" id="ro"></p>
+          <p class="wf" id="wf"></p>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+
+      <p class="kicker">From Euclid to Ramanujan &middot; Lesson 11 of 18</p>
+      <h1>Modular forms of weight k: relaxing the symmetry with a growth factor</h1>
+      <p class="lede">Klein's J is exactly the same on every tile, but it pays for that with a pole. Ask a little less, let the function change by a simple "growth factor" from tile to tile, and a whole family of well-behaved functions appears: the modular forms. Ramanujan's &Delta; is one of them.</p>
+
+      <h2>The recap</h2>
+      <p>
+        Lesson 10's J is a modular function: J((a&tau; + b)/(c&tau; + d)) = J(&tau;) for every matrix in the
+        modular group. Every modular function is built from J, and J has a pole far up at i&infin;.
+      </p>
+
+      <h2>Why relax the rule?</h2>
+      <p>
+        A modular function with no poles anywhere, not even at i&infin;, is just a constant (Remark
+        6.2.13 of the thesis). So exact invariance and good behaviour cannot both be had. Chapter 6
+        trades a little invariance for good behaviour.
+      </p>
+
+      <h2>The growth factor</h2>
+      <p>A <strong>modular form of weight k</strong> (Definition 6.2.2) is a function f, holomorphic on the half-plane and at i&infin;, with</p>
+      <p style="text-align:center"><strong>f((az + b)/(cz + d)) = (cz + d)<sup>k</sup> f(z)</strong></p>
+      <p>
+        for every matrix in the modular group. The factor (cz + d)<sup>k</sup> is the growth factor. For
+        the slide z &rarr; z + 1 it is 1, so f still repeats with period 1. For the flip z &rarr; &minus;1/z it
+        says f(&minus;1/z) = z<sup>k</sup> f(z) (Remark 6.2.4). Weight 0 would be a modular function again.
+        Odd weights give only the zero function (Remark 6.2.13), so k is even.
+      </p>
+      <p>
+        On the companion page, "The form itself" shows that the colours of the keyhole do not
+        simply repeat: each copy is twisted and stretched. Press "Growth factor removed" and the
+        size |f(z)|&middot;(Im z)<sup>k/2</sup> appears instead. It is the same in every tile.
+      </p>
+
+      <h2>The first examples</h2>
+      <p>
+        The <strong>Eisenstein series</strong> G<sub>k</sub>(z) = &Sigma; 1/(m + nz)<sup>k</sup>, summed over all
+        whole numbers m, n not both zero, are modular forms of weight k for every even k &ge; 4
+        (Theorem 6.4.1). The proof is short: substituting (az + b)/(cz + d) just shuffles the pairs
+        (m, n) among themselves and pulls out (cz + d)<sup>k</sup>. The g&#8322; and g&#8323; of Lesson 9 are
+        60G&#8324; and 140G&#8326;.
+      </p>
+      <p>
+        Ramanujan's <strong>&Delta;</strong> from Lesson 9 is a form of weight 12. Its Fourier series
+        starts with q rather than a constant, so it is zero at i&infin;. Forms like that are called
+        <strong>cusp forms</strong> (Definition 6.2.6 and Example 6.2.7).
+      </p>
+
+      <h2>Coming next</h2>
+      <p>
+        The zeros of a modular form are not free to sit anywhere. On the page, G&#8324; always vanishes at
+        &rho;, G&#8326; at i, and &Delta; only at i&infin;. Lesson 12 explains why, with a formula that ties the
+        zeros to the weight. It shows that the forms of each weight make a small space built from
+        G&#8324; and G&#8326;, and that &Delta; is the very first cusp form.
+      </p>
+
+      <div class="for-maths">
+        <h2>For the mathematicians</h2>
+        <p>
+          Theorem 6.4.1: with m&prime; = dm + bn and n&prime; = cm + an, the map (m, n) &rarr; (m&prime;, n&prime;) is a
+          bijection of &#8484;&sup2; &minus; {0} because ad &minus; bc = 1, and
+          m + n&middot;&gamma;z = (m&prime; + n&prime;z)/(cz + d). Absolute convergence for k &ge; 3 (Lemma 4.3.1) allows the
+          rearrangement, and the Fourier expansion of Section 4.7 gives holomorphy at i&infin;.
+        </p>
+        <p>
+          Since Im(&gamma;z) = Im z/|cz + d|&sup2;, the function |f(z)|(Im z)<sup>k/2</sup> is invariant under the
+          group, which is what the second view of the page draws. The page uses the normalised series
+          E<sub>k</sub> = G<sub>k</sub>/(2&zeta;(k)), with E&#8324; = 1 + 240&Sigma;&sigma;&#8323;(n)q<sup>n</sup>,
+          E&#8326; = 1 &minus; 504&Sigma;&sigma;&#8325;(n)q<sup>n</sup>, E&#8328; = E&#8324;&sup2; and E&#8321;&#8320; = E&#8324;E&#8326;, and
+          &Delta;/(2&pi;)&sup1;&sup2; = q&prod;(1 &minus; q<sup>n</sup>)&sup2;&#8308;. Each is evaluated at the folded point
+          z&prime; = &gamma;z and carried back by (cz + d)<sup>&minus;k</sup>.
+        </p>
+      </div>
+
+      <h2>Something to think about</h2>
+      <p>
+        Put z = i into f(&minus;1/z) = z<sup>k</sup> f(z). What does it tell you about every modular form of
+        weight 6 at the point i? Check your answer on the page with G&#8326;.
+      </p>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Philip Bos, <em>On Ramanujan's &tau;-function, Modular Forms and Hecke Operators</em>, MSc thesis, School of Mathematics and Statistics, University of Sydney, 2017, Chapter 6 (Sections 6.1 to 6.4).</li>
+        <li>T. M. Apostol, <em>Modular Functions and Dirichlet Series in Number Theory</em>, 2nd ed., Springer-Verlag, New York, 1990, Chapter 6.</li>
+        <li>J.-P. Serre, <em>A Course in Arithmetic</em>, Graduate Texts in Mathematics 7, Springer-Verlag, New York, 1973, Chapter VII.</li>
+      </ol>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a href="../10-klein-j/">&larr; Lesson 10: Klein's J</a>
+        <span>Next: The space of modular forms (coming soon)</span>
+      </nav>
+
+    </div>
+  </article>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
