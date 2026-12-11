@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 12: The Space of Modular Forms | From Euclid to Ramanujan</title>
+<meta name="description" content="Lesson 12 of a guided tour of Dr Phil's master's thesis on Ramanujan's tau-function: the spaces of modular forms and cusp forms, their dimensions, the weight formula for zeros, and Delta as the first cusp form. Build any form from G4 and G6 and watch where its zeros go." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23f2f4f6' stroke-width='1.6'/%3E%3Cpath d='M6 9 A11 11 0 0 1 26 9' fill='none' stroke='%2358d3c9' stroke-width='1.8'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wide">
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="Lesson 12 logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="3" y="20" width="4" height="8" fill="var(--c-a)"/><rect x="9" y="20" width="4" height="8" fill="var(--c-a)"/>
+        <rect x="15" y="12" width="4" height="16" fill="var(--c-a)"/><rect x="15" y="20" width="4" height="8" fill="var(--c-c)"/>
+        <rect x="21" y="20" width="4" height="8" fill="var(--c-a)"/><rect x="27" y="12" width="3" height="16" fill="var(--c-a)"/>
+        <path d="M2 28.5 H31" stroke="var(--color-text)" stroke-width="1"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Lesson 12: The Space of Modular Forms</span>
+        <span class="brand-sub">From Euclid to Ramanujan, a guided tour</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-wrap">
+      <div class="plane">
+        <canvas id="cv" aria-hidden="true"></canvas>
+        <svg id="ov" viewBox="-1.5 -2 3 2" aria-label="The upper half-plane shaded by the size of the modular form you build, with the growth factor removed. Black dots mark its zeros in the keyhole."></svg>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <div class="panel-section">
+        <h2 class="panel-title">Build a modular form</h2>
+        <div class="krow">
+          <span>Weight</span>
+          <input type="range" id="kslider" min="0" max="36" step="2" value="12" aria-label="Weight k" />
+          <span class="kval" id="kval">12</span>
+        </div>
+        <svg class="dimbar" id="dims" aria-label="Dimensions of the spaces of forms (teal) and cusp forms (purple) for weights 0 to 36"></svg>
+        <div class="mini-cap">Bars: how many independent forms (teal) and cusp forms (purple) each weight has</div>
+        <p class="mode-help">Mix the basic products of E&#8324; and E&#8326; with the sliders. The picture shows the size of your form with the growth factor removed, and the black dots are its zeros in the keyhole.</p>
+        <div id="coefs"></div>
+        <div class="presets three">
+          <button class="btn btn-ghost" type="button" id="cuspBtn">Make it a cusp form</button>
+          <button class="btn btn-ghost" type="button" id="deltaBtn">&Delta;</button>
+          <button class="btn btn-ghost" type="button" id="randBtn">Random mix</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">The count</h2>
+        <div class="readout">
+          <p class="ro" id="ro"></p>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+
+      <p class="kicker">From Euclid to Ramanujan &middot; Lesson 12 of 18</p>
+      <h1>The space of modular forms, cusp forms, and &Delta; as the first cusp form</h1>
+      <p class="lede">For each weight k, the modular forms make a small space: add two forms of the same weight, or multiply one by a number, and you get another. A single formula about their zeros tells us exactly how big each space is, and it singles out Ramanujan's &Delta; as the very first cusp form.</p>
+
+      <h2>The recap</h2>
+      <p>
+        Lesson 11 met modular forms of weight k: f((az + b)/(cz + d)) = (cz + d)<sup>k</sup> f(z). The
+        Eisenstein series G<sub>k</sub> are examples, and &Delta; is a form of weight 12 that is zero at
+        i&infin;, a <strong>cusp form</strong>. On that page, G&#8324; always vanished at &rho;, G&#8326; at i, and &Delta;
+        only at i&infin;. Now for the reason.
+      </p>
+
+      <h2>A formula that counts zeros</h2>
+      <p>
+        The thesis proves (Theorem 6.3.1) that if f is a non-zero form of weight k, its zeros on the keyhole
+        satisfy
+      </p>
+      <p style="text-align:center"><strong>k/12 = N + &frac12;N(i) + &#8531;N(&rho;) + N(i&infin;)</strong></p>
+      <p>
+        Here N(i), N(&rho;) and N(i&infin;) are the orders of the zeros at those special points, and N counts
+        the zeros everywhere else in the keyhole. The halves and thirds appear because i and &rho; are
+        corners shared between tiles, as in Lesson 10. So the weight fixes how many zeros a form has.
+      </p>
+      <p>
+        Every count on the right is a whole number, and that alone settles a lot (Theorem 6.3.2):
+      </p>
+      <ul>
+        <li>The weight of a non-zero form is never negative and never odd, and weight 0 means a constant.</li>
+        <li>Weight 2 is impossible: k/12 = 1/6 cannot be made from halves, thirds and whole numbers.</li>
+        <li>For weight 4 the only way is one third: a single zero at &rho;. For weight 6 it is one half: a single zero at i.</li>
+        <li>A cusp form has N(i&infin;) &ge; 1, so k/12 &ge; 1. <strong>No cusp form has weight below 12.</strong></li>
+      </ul>
+
+      <h2>Spaces, and their sizes</h2>
+      <p>
+        Adding two forms of weight k, or multiplying one by a number, gives another form of weight k, so the
+        forms of weight k make a vector space M<sub>k</sub> (Proposition 6.2.9). The cusp forms make a
+        subspace S<sub>k</sub> inside it. The thesis shows that every form is a polynomial in G&#8324; and G&#8326;
+        (Theorem 6.5.1), so the products G&#8324;<sup>a</sup>G&#8326;<sup>b</sup> with 4a + 6b = k build all of
+        M<sub>k</sub>. Counting them gives the dimensions (Section 6.6):
+      </p>
+      <table style="margin:0 auto;border-collapse:collapse;font-family:var(--font-mono);font-size:0.85rem">
+        <tr><th style="padding:0.2rem 0.6rem;text-align:left">k</th><td>0</td><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td><td>12</td><td>14</td><td>16</td><td>18</td><td>20</td><td>22</td><td>24</td></tr>
+        <tr><th style="padding:0.2rem 0.6rem;text-align:left">dim M<sub>k</sub></th><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td></tr>
+        <tr><th style="padding:0.2rem 0.6rem;text-align:left">dim S<sub>k</sub></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td></tr>
+      </table>
+      <p>
+        In general dim M<sub>k</sub> is &lfloor;k/12&rfloor; + 1, except one less when k leaves remainder 2 on
+        division by 12. Every cusp form of weight k &ge; 12 is &Delta; times a form of weight k &minus; 12, so
+        dim S<sub>k</sub> = dim M<sub>k&minus;12</sub>.
+      </p>
+
+      <h2>&Delta; is the first cusp form</h2>
+      <p>
+        Weight 12 is the first weight with room for a cusp form, and the room is exactly one dimension:
+        every cusp form of weight 12 is a constant multiple of &Delta;. On the page, set the weight to 12
+        and press "Make it a cusp form". Whatever mix you started with, you land on &Delta; (up to a
+        constant), and the count shows its only zero sitting at i&infin;.
+      </p>
+      <p>
+        That one-dimensional space is the key to the rest of the tour. The Hecke operators of the next
+        lessons turn cusp forms of weight 12 into cusp forms of weight 12. With only one direction to go,
+        each one must send &Delta; to a multiple of itself, and that is what makes Ramanujan's &tau;(n) behave
+        so well.
+      </p>
+
+      <div class="for-maths">
+        <h2>For the mathematicians</h2>
+        <p>
+          Theorem 6.3.1 is proved like Theorem 5.3.1, integrating f&prime;/f around the truncated fundamental
+          domain. The two halves of the arc no longer cancel: from
+          f&prime;(&gamma;z)/f(&gamma;z)&middot;d(&gamma;z) = f&prime;(z)/f(z)&middot;dz + k&middot;c/(cz + d)&middot;dz they leave k/12. Theorem 6.5.1
+          is by induction on k: f &minus; cG<sub>k</sub> is a cusp form, hence &Delta;h with h of weight k &minus; 12, so
+          multiplication by &Delta; is an isomorphism M<sub>k&minus;12</sub> &rarr; S<sub>k</sub> (Section 6.6, equation
+          6.9). Section 6.7 gives a second construction, the Poincar&eacute; series, whose Fourier coefficients
+          involve Kloosterman sums (Theorem 6.8.3).
+        </p>
+        <p>
+          How the page finds the zeros: with k = 12m + 4a&#8320; + 6b&#8320; (a&#8320; &isin; {0, 1, 2}, b&#8320; &isin; {0, 1}),
+          a form is E&#8324;<sup>a&#8320;</sup>E&#8326;<sup>b&#8320;</sup>P(E&#8324;&sup3;, E&#8326;&sup2;) with P homogeneous of degree m.
+          Factor P(t, 1) in t = E&#8324;&sup3;/E&#8326;&sup2;. The root t = 0 gives a triple zero at &rho;, t = &infin; a
+          double zero at i, and t = 1 the factor E&#8324;&sup3; &minus; E&#8326;&sup2; = 1728&Delta;/(2&pi;)&sup1;&sup2;, a zero at i&infin;.
+          Any other root gives one zero in the keyhole, where Klein's J = t/(t &minus; 1), found as in Lesson 10.
+          Each factor contributes exactly 1 to the formula, which is why it always balances.
+        </p>
+      </div>
+
+      <h2>Something to think about</h2>
+      <p>
+        Use the weight slider and the bars to find the smallest weight with two genuinely different cusp
+        forms. Then build one of them that has a zero inside the keyhole, not just at i&infin;.
+      </p>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Philip Bos, <em>On Ramanujan's &tau;-function, Modular Forms and Hecke Operators</em>, MSc thesis, School of Mathematics and Statistics, University of Sydney, 2017, Chapter 6 (Sections 6.2 to 6.8).</li>
+        <li>T. M. Apostol, <em>Modular Functions and Dirichlet Series in Number Theory</em>, 2nd ed., Springer-Verlag, New York, 1990, Chapter 6.</li>
+        <li>J.-P. Serre, <em>A Course in Arithmetic</em>, Graduate Texts in Mathematics 7, Springer-Verlag, New York, 1973, Chapter VII.</li>
+      </ol>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a href="../11-modular-forms/">&larr; Lesson 11: Modular forms of weight k</a>
+        <span>Next: Ramanujan's &tau;(n) (coming soon)</span>
+      </nav>
+
+    </div>
+  </article>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
