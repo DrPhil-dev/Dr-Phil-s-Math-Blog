@@ -200,6 +200,18 @@ details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin
 <p>A lattice is every integer combination <span class="m">\{x_1\mathbf b_1+\dots+x_n\mathbf b_n : x_i\in\mathbb Z\}</span> of a basis. The same lattice has infinitely many bases, related by integer matrices of determinant <span class="m">\pm1</span>. A <b>good</b> basis is short and nearly orthogonal; a <b>bad</b> one is long and skewed. The dots on the left are one lattice; the <span style="color:var(--g);font-weight:600">green</span> and <span style="color:var(--warn);font-weight:600">orange</span> arrows are the current basis.</p>
 <p>In two dimensions, Lagrange–Gauss reduction finds the shortest vector exactly: repeatedly subtract the nearest-integer multiple of the shorter vector from the longer, and swap. Press <b>Reduce one step</b> to watch it.</p>
 <p>LLL (Lenstra, Lenstra, Lovász 1982) generalises this to <span class="m">n</span> dimensions in polynomial time, but only finds vectors within a factor about <span class="m">2^{n/2}</span> of the shortest. BKZ improves the factor at exponential cost. At the dimensions used by ML-KEM (several hundred), every known algorithm, classical or quantum, takes exponential time to get close enough to matter. That gap is the whole security argument.</p>
+
+<style>
+.thesis{margin-top:22px;border:2px solid var(--g);border-radius:14px;padding:18px 20px;background:var(--card)}
+.thesis h3{margin-bottom:.4em}
+</style>
+<div class="thesis">
+<h3>Where this meets my thesis tour</h3>
+<p>The two steps of the reduction above are the two moves of the modular group from <a href="../../tour/06-modular-group/">Lesson 6</a>. Treat the basis vectors as complex numbers and write <span class="m">\tau = b_2/b_1</span>.</p>
+<p>Subtracting <span class="m">\mu</span> copies of <span class="m">b_1</span> sends <span class="m">\tau \mapsto \tau-\mu</span>, the move <span class="m">T</span> applied <span class="m">\mu</span> times backwards. Swapping the vectors (and changing the sign of one, to keep their orientation) sends <span class="m">\tau \mapsto -1/\tau</span>, the move <span class="m">S</span>.</p>
+<p>Gauss stops when <span class="m">|b_1|\le|b_2|</span> and <span class="m">|\mu|\le\tfrac12</span>, which says exactly <span class="m">|\tau|\ge 1</span> and <span class="m">|\operatorname{Re}\tau|\le\tfrac12</span>: the shape of the lattice has been folded into the keyhole of <a href="../../tour/07-fundamental-domain/">Lesson 7</a>. That every lattice has such a basis is Theorem 4.2.5 of my thesis, and <a href="../../tour/08-elliptic-functions/">Lesson 8</a> shows it with its "Show the shortest basis" button.</p>
+<p class="small">The same picture explains why two dimensions are easy. The hardness that protects ML-KEM only appears in hundreds of dimensions: reduced shapes still exist there (Minkowski described them), but no known method, classical or quantum, folds a lattice into one quickly.</p>
+</div>
 </div>
 </div></section>
 
@@ -239,7 +251,8 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 <div class="yr">2022</div>
 <h3>SIKE: supersingular isogenies</h3>
 <p>SIDH/SIKE hid a secret walk in the graph of supersingular elliptic curves linked by isogenies. Castryck and Decru gave an efficient key-recovery attack (ePrint July 2022, Eurocrypt 2023), using a 1997 theorem of Ernst Kani about gluing pairs of elliptic curves into abelian surfaces. Their preliminary version reports breaking the NIST level-1 parameters in about an hour on one core. Maino–Martindale–Panny–Pope–Wesolowski and Robert found related attacks independently.</p>
-<p><b>Why a Ramanujan specialist should care:</b> the supersingular <span class="m">\ell</span>-isogeny graphs are Ramanujan graphs, as Pizer (1990) showed using Hecke operators on weight-2 modular forms. That spectral gap gives the rapid mixing the scheme relied on. The break did not touch this; it exploited the extra torsion-point images SIDH had to publish. Isogeny schemes that don't publish them (CSIDH, SQIsign) are unaffected.</p>
+<p><b>Where my thesis comes in:</b> the supersingular <span class="m">\ell</span>-isogeny graphs are Ramanujan graphs, as Pizer (1990) showed using Hecke operators on weight-2 modular forms. Their corners are elliptic curves named by their <span class="m">j</span>-invariants, which is Klein's <span class="m">J</span> from <a href="../../tour/10-klein-j/">Lesson 10</a> scaled by 1728. The "Ramanujan" in the name comes from an eigenvalue bound of the same type as Ramanujan's <span class="m">|\tau(p)|\le 2p^{11/2}</span>; Hecke operators and Deligne's proof of that bound are Lessons 14 and 17 of the tour (coming soon). Pizer works with forms of weight 2 and level <span class="m">p</span> rather than the level-1 forms of my thesis, so this is the same machinery rather than the thesis's own result.</p>
+<p>That spectral gap gives the rapid mixing the scheme relied on. The break did not touch it; it exploited the extra torsion-point images SIDH had to publish. Isogeny schemes that don't publish them (CSIDH, SQIsign) are unaffected.</p>
 </article>
 <article>
 <div class="yr">2022</div>
@@ -318,6 +331,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 <li>O. Regev, On lattices, learning with errors, random linear codes, and cryptography, <i>J. ACM</i> 56(6), Art. 34 (2009). <a href="https://cims.nyu.edu/~regev/papers/qcrypto.pdf">PDF</a></li>
 <li>W. Castryck, T. Decru, An efficient key recovery attack on SIDH, <i>Eurocrypt 2023</i>, LNCS 14008, 423–447. <a href="https://eprint.iacr.org/2022/975">ePrint 2022/975</a></li>
 <li>L. Maino, C. Martindale, L. Panny, G. Pope, B. Wesolowski, A direct key recovery attack on SIDH, <i>Eurocrypt 2023</i>. <a href="https://www.iacr.org/archive/eurocrypt2023/14004137/14004137.pdf">PDF</a></li>
+<li>Philip Bos, <i>On Ramanujan's &tau;-function, Modular Forms and Hecke Operators</i>, MSc thesis, School of Mathematics and Statistics, University of Sydney, 2017, Theorem 3.6.4 (the fundamental domain) and Theorem 4.2.5 (a basis whose ratio lies in it). Companion lessons: <a href="../../tour/07-fundamental-domain/">Lesson 7</a>, <a href="../../tour/08-elliptic-functions/">Lesson 8</a>.</li>
 <li>A. K. Pizer, Ramanujan graphs and Hecke operators, <i>Bull. AMS</i> 23(1) (1990), 127–137.</li>
 <li>W. Beullens, Breaking Rainbow takes a weekend on a laptop, <i>Crypto 2022</i>, LNCS 13508. <a href="https://doi.org/10.1007/978-3-031-15979-4_16">doi:10.1007/978-3-031-15979-4_16</a></li>
 <li>Y. Chen, Quantum algorithms for lattice problems, 2024 (claim withdrawn after a bug was found). <a href="https://eprint.iacr.org/2024/555">ePrint 2024/555</a>; see also <a href="https://scottaaronson.blog/?p=7946">S. Aaronson's account</a></li>
