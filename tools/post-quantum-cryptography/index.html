@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breaking codes with mathematics</title>
+<meta name="claude:search" content="An interactive teaching tutorial on the mathematics of quantum and classical attacks on cryptography: Shor's period finding, Grover's search, lattices and learning with errors, and how some post-quantum candidates were broken. Readers run a live Shor simulator, reduce a 2D lattice basis step by step and try to solve noisy LWE equations. Clean white and green layout with references to the original papers and standards.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--soft:light-dark(#4a4f57,#a9bcb0);--g:light-dark(#00a862,#2bd48a);--gd:light-dark(#007a47,#2bd48a);--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#d9e2dc,#1f3a2b);--warn:light-dark(#c2410c,#fb923c);--card:light-dark(#fff,#0b1c13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,5.5vw,52px)}h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:20px}
+p{max-width:68ch}a{color:var(--gd)}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--g);color:#fff;border-color:var(--g)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.small{font-size:14px;color:var(--soft)}.box{background:var(--mist);border-radius:14px;padding:20px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .scroll{display:flex;gap:18px;padding:12px 20px;max-width:1240px;margin:0 auto;white-space:nowrap}
+.top a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}
+@media(max-width:900px){.top{position:static}}
+</style>
+<nav class="top"><div class="scroll">
+<a href="../../">&larr; Blog home</a><a href="#shor">Shor</a><a href="#map">What breaks</a><a href="#grover">Grover</a><a href="#cost">How big a machine</a><a href="#asd">ASD guidance</a><a href="#lattice">Lattices</a><a href="#lwe">LWE</a><a href="#fallen">Fallen schemes</a><a href="#now">Standards now</a><a href="#verdict">Are we doomed?</a><a href="#exercises">Exercises</a><a href="#refs">References</a>
+</div></nav>
+
+<style>
+.hero{background:var(--g);color:#fff;padding:44px 0 28px}
+.hero p{color:#eafff4;font-size:18px}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:start}
+@media(max-width:860px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.lab{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.ctrl label{font-size:13px;color:var(--soft);display:grid;gap:4px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;background:var(--line);border-radius:2px 2px 0 0}
+.bars div.p{background:var(--g)}
+.hist{display:flex;align-items:flex-end;gap:0;height:110px;border-bottom:1px solid var(--line);margin-top:6px}
+.hist div{flex:1;background:var(--gd)}
+.steps{font-size:15px;margin-top:12px}.steps p{margin:.35em 0;max-width:none}
+.ok{color:var(--gd);font-weight:600}.bad{color:var(--warn);font-weight:600}
+</style>
+<header class="hero" id="shor"><div class="wrap grid">
+<div>
+<h1>Breaking codes with mathematics</h1>
+<p>Almost all public-key cryptography rests on a problem believed to be hard. A quantum computer makes two of those problems easy. This tutorial shows the mathematics that does the breaking, what survives it, and why some "quantum-safe" designs fell to ordinary pen-and-paper maths instead.</p>
+<p>Start on the right: Shor's algorithm turns factoring into finding the period of <span class="m">x\mapsto a^x \bmod N</span>. Pick a number, then press <b>Measure</b> to run the quantum step (simulated exactly, for small <span class="m">N</span>).</p>
+</div>
+<div class="lab" aria-label="Shor's algorithm simulator">
+<div class="ctrl">
+<label>N to factor<select id="sN"></select></label>
+<label>base a<input id="sA" type="number" min="2" value="7" style="width:90px"></label>
+<button id="sRand">Random a</button>
+<button id="sMeas" class="pri">Measure</button>
+</div>
+<div class="small">Classical view: <span class="m">a^x \bmod N</span> for <span class="m">x=0,1,2,\dots</span> (one period highlighted)</div>
+<div class="bars" id="sBars"></div>
+<div class="small" style="margin-top:12px">Quantum view: probability of reading <span class="m">y</span> after the quantum Fourier transform on <span class="m">Q=2^{q}\ge N^2</span> points. The peaks sit near multiples of <span class="m">Q/r</span>.</div>
+<div class="hist" id="sHist"></div>
+<div class="steps" id="sSteps"></div>
+</div>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section><div class="wrap two">
+<div>
+<h2>How Shor's trick works</h2>
+<p>Choose <span class="m">a</span> with <span class="m">\gcd(a,N)=1</span>. Its order <span class="m">r</span> is the least positive integer with <span class="m">a^r\equiv 1 \pmod N</span>. If <span class="m">r</span> is even and <span class="m">a^{r/2}\not\equiv -1</span>, then</p>
+<p class="m d">N \mid (a^{r/2}-1)(a^{r/2}+1),\quad\text{but divides neither factor,}</p>
+<p>so <span class="m">\gcd(a^{r/2}\pm 1,N)</span> are proper factors. Number theory guarantees a random <span class="m">a</span> works with probability at least one half when <span class="m">N</span> has two distinct odd prime factors.</p>
+<p>Finding <span class="m">r</span> classically is as hard as factoring. The quantum computer puts every <span class="m">x</span> into superposition, computes <span class="m">a^x \bmod N</span> once, and applies a Fourier transform. Periodicity in <span class="m">x</span> becomes sharp peaks at <span class="m">y\approx cQ/r</span>. A continued-fraction expansion of <span class="m">y/Q</span> then recovers <span class="m">r</span>, because <span class="m">|y/Q - c/r| \le 1/(2Q)</span> and <span class="m">Q\ge N^2</span> makes <span class="m">c/r</span> the unique nearby fraction with denominator below <span class="m">N</span>.</p>
+</div>
+<div class="box">
+<h3>Worked example: N = 15, a = 7</h3>
+<p>Powers mod 15: <span class="m">7,\ 4,\ 13,\ 1</span>, so <span class="m">r=4</span>.</p>
+<p><span class="m">7^{2}=49\equiv 4</span>, and <span class="m">\gcd(4-1,15)=3,\ \gcd(4+1,15)=5</span>.</p>
+<p>Shor's algorithm runs in polynomial time in the number of digits of <span class="m">N</span>; the same idea, applied to a hidden period in two variables, solves discrete logarithms, which kills Diffie–Hellman and elliptic-curve cryptography too. (Shor 1994/1997.)</p>
+<p class="small">A useful mental model: Shor does not "try all keys at once". It uses interference to amplify one global property, the period, which classical sampling cannot see.</p>
+</div>
+</div></section>
+
+<style>
+.rows{display:grid;gap:8px;margin-top:20px}
+.row{display:grid;grid-template-columns:1.1fr 1.2fr 1.6fr 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;align-items:center;font-size:15px}
+.row b{font-family:"Space Grotesk"}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;justify-self:start}
+.c-dead{background:#fde2d3;color:#8a2c06}.c-ok{background:var(--mist);color:var(--gd);border:1px solid var(--g)}.c-mid{background:#fff3c4;color:#6b5200}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="map"><div class="wrap">
+<h2>Which hard problems fall, and to what</h2>
+<p>The quantum threat is specific. Shor breaks problems with hidden abelian-group structure (factoring, discrete logs). Everything else gets at most Grover's generic square-root speed-up, unless someone finds new mathematics. That last clause matters: two leading post-quantum candidates were broken by classical mathematicians in 2022.</p>
+<div class="rows" id="mapRows"></div>
+</div></section>
+
+<section id="grover"><div class="wrap two">
+<div>
+<h2>Grover: a square root, no more</h2>
+<p>Grover's algorithm (1996) finds a marked item among <span class="m">M</span> unstructured possibilities in about <span class="m">\tfrac{\pi}{4}\sqrt{M}</span> queries, against <span class="m">M/2</span> on average classically. Geometrically, each iteration is a rotation by angle <span class="m">2\theta</span>, where <span class="m">\sin\theta = 1/\sqrt{M}</span>, in the plane spanned by the marked state and the uniform superposition.</p>
+<p>For a 128-bit key, <span class="m">M=2^{128}</span>, so roughly <span class="m">2^{64}</span> sequential iterations. Bennett, Bernstein, Brassard and Vazirani showed (1997) that no quantum algorithm does better than order <span class="m">\sqrt{M}</span> for unstructured search, so symmetric ciphers and hash functions are repaired simply by larger parameters, such as AES-256.</p>
+</div>
+<div class="box">
+<h3>Why the square root is optimal (sketch)</h3>
+<p>Each oracle query can move the state only a distance <span class="m">O(1/\sqrt{M})</span> away from where it would be with a different marked item, averaged over items. To end up distinguishable for every possible marked item you need total distance of order 1, hence <span class="m">\Omega(\sqrt{M})</span> queries. This is the "hybrid argument" of Bennett et al.</p>
+<p class="small">In practice Grover parallelises badly: splitting the search over <span class="m">k</span> machines saves only a factor <span class="m">\sqrt{k}</span>. NIST's post-quantum security categories are defined against the cost of attacking AES-128, AES-192 and AES-256.</p>
+</div>
+</div></section>
+
+<style>
+.cost{display:grid;gap:14px;margin-top:18px}
+.cost .r{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:center}
+.cost .bar{background:var(--g);color:#fff;font-weight:600;padding:8px 12px;border-radius:6px;font-size:15px;white-space:nowrap}
+</style>
+<section id="cost"><div class="wrap">
+<h2>The machine needed to factor RSA-2048 keeps shrinking</h2>
+<p>Published estimates of physical (noisy) qubits needed to factor a 2048-bit RSA modulus. Same physical assumptions in the 2019 and 2025 papers: 0.1% gate error, 1 µs surface-code cycle. Bar length is on a logarithmic scale.</p>
+<div class="cost" id="costRows"></div>
+<p style="margin-top:18px">Gidney's 2025 estimate is under a million qubits running for less than a week. No machine near this size exists today; the point is the trend, and that encrypted data captured now can be decrypted later ("harvest now, decrypt later"). For Australian readers, the Australian Signals Directorate's advice is set out in its own words in the next section.</p>
+</div></section>
+
+<style>
+.asd{background:var(--mist)}
+.asd blockquote{margin:0;padding:18px 22px;border-left:5px solid var(--g);background:var(--card);border-radius:0 12px 12px 0;font-size:19px;font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.35}
+.asd .q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin:18px 0}
+.asd cite{display:block;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--soft);font-style:normal;margin-top:10px}
+</style>
+<section id="asd" class="asd"><div class="wrap">
+<h2>What the Australian Signals Directorate says</h2>
+<p>ASD publishes Australia's Information Security Manual (ISM), including its list of approved cryptographic algorithms. Its post-quantum guidance, in its own words:</p>
+<div class="q">
+<blockquote>&ldquo;ceasing the use of traditional asymmetric cryptography by the end of 2030&rdquo;<cite>ASD, describing the ISM's recommendation. <a href="https://www.cyber.gov.au/about-us/view-all-content/news/stay-ahead-of-the-quantum-threat-with-post-quantum-cryptography">Stay ahead of the quantum threat with post-quantum cryptography</a>, 22 September 2025</cite></blockquote>
+<blockquote>&ldquo;transitioning to PQC by the end of 2030, or sooner&rdquo;<cite>ASD's ACSC. <a href="https://www.cyber.gov.au/publication/annual-cyber-threat-report-2025-26/resilience/preparing-for-post-quantum-cryptography">Annual Cyber Threat Report 2025&ndash;26: Preparing for post-quantum cryptography</a></cite></blockquote>
+<blockquote>Data protected with today's classical encryption &ldquo;may be vulnerable to &lsquo;harvest now, decrypt later&rsquo; attacks&rdquo;<cite>ASD. <a href="https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography">Planning for post-quantum cryptography</a>, updated September 2025</cite></blockquote>
+</div>
+<p>The same guidance sets an earlier milestone: organisations should have a refined transition plan by the end of 2026. It offers the LATICE framework for working through the transition, starting with locating and inventorying where traditional asymmetric cryptography is used. ASD also says it does not support quantum key distribution for secure communications, because of its practical limitations, and recommends post-quantum algorithms approved in the ISM instead.</p>
+<p class="small">"Traditional asymmetric cryptography" here means the public-key schemes Shor's algorithm breaks: RSA, Diffie&ndash;Hellman and elliptic-curve cryptography such as ECDH and ECDSA.</p>
+</div></section>
+
+<style>
+.lat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.lat{grid-template-columns:minmax(0,1fr)}}
+#latSvg{width:100%;aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+</style>
+<section id="lattice"><div class="wrap lat">
+<div>
+<svg id="latSvg" viewBox="-16 -16 32 32" role="img" aria-label="Lattice points with the current basis vectors"></svg>
+<div class="ctrl" style="margin-top:12px"><button id="lStep" class="pri">Reduce one step</button><button id="lReset">Back to bad basis</button><button id="lNew">New bad basis</button></div>
+<div id="lLog" class="mono"></div>
+</div>
+<div>
+<h2>Lattices: the problem Shor can't touch (so far)</h2>
+<p>A lattice is every integer combination <span class="m">\{x_1\mathbf b_1+\dots+x_n\mathbf b_n : x_i\in\mathbb Z\}</span> of a basis. The same lattice has infinitely many bases, related by integer matrices of determinant <span class="m">\pm1</span>. A <b>good</b> basis is short and nearly orthogonal; a <b>bad</b> one is long and skewed. The dots on the left are one lattice; the <span style="color:var(--g);font-weight:600">green</span> and <span style="color:var(--warn);font-weight:600">orange</span> arrows are the current basis.</p>
+<p>In two dimensions, Lagrange–Gauss reduction finds the shortest vector exactly: repeatedly subtract the nearest-integer multiple of the shorter vector from the longer, and swap. Press <b>Reduce one step</b> to watch it.</p>
+<p>LLL (Lenstra, Lenstra, Lovász 1982) generalises this to <span class="m">n</span> dimensions in polynomial time, but only finds vectors within a factor about <span class="m">2^{n/2}</span> of the shortest. BKZ improves the factor at exponential cost. At the dimensions used by ML-KEM (several hundred), every known algorithm, classical or quantum, takes exponential time to get close enough to matter. That gap is the whole security argument.</p>
+</div>
+</div></section>
+
+<style>
+.lwe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.lwe{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}th{font-size:13px;color:var(--soft);font-weight:600}
+.switch{display:flex;gap:10px;align-items:center;font-weight:600}
+.switch input{width:22px;height:22px;min-height:0}
+</style>
+<section id="lwe"><div class="wrap lwe">
+<div>
+<h2>Learning with errors: a little noise, a lot of hardness</h2>
+<p>Regev's LWE problem (2005, J. ACM 2009): given many pairs <span class="m">(\mathbf a_i,\ b_i)</span> with</p>
+<p class="m d">b_i \equiv \langle \mathbf a_i,\mathbf s\rangle + e_i \pmod q,</p>
+<p>where <span class="m">\mathbf a_i</span> is random and <span class="m">e_i</span> is small, recover <span class="m">\mathbf s</span>. Without the <span class="m">e_i</span> this is linear algebra a school student can do. With them, Gaussian elimination multiplies the small errors by large coefficients and they wrap round modulo <span class="m">q</span>, destroying all information.</p>
+<p>Regev proved that solving LWE on average is at least as hard as solving worst-case lattice problems, via a <i>quantum</i> reduction. ML-KEM (FIPS 203) and ML-DSA (FIPS 204) use a structured version, Module-LWE, over the ring <span class="m">\mathbb Z_q[X]/(X^{256}+1)</span>.</p>
+<p>Try it: the toy on the right uses <span class="m">n=3</span>, <span class="m">q=97</span>, errors in <span class="m">\{-2,\dots,2\}</span>. Solve the first three equations exactly by elimination mod 97 and compare with the true secret.</p>
+</div>
+<div class="box">
+<div class="ctrl"><label class="switch"><input type="checkbox" id="wNoise" checked> Add noise</label><button id="wNew">New instance</button></div>
+<div class="scroll"><table id="wTab"></table></div>
+<div id="wOut" style="margin-top:12px"></div>
+</div>
+</div></section>
+
+<style>
+.fall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:16px}
+.fall article{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card)}
+.fall .yr{font-family:"Space Grotesk";font-size:40px;color:var(--warn);line-height:1}
+</style>
+<section id="fallen"><div class="wrap">
+<h2>Post-quantum schemes broken by classical mathematics</h2>
+<p>The lesson for anyone building on "hard problems": quantum resistance is only as good as the community's search for clever classical maths. Two NIST finalists or alternates fell in 2022, neither to a quantum computer.</p>
+<div class="fall">
+<article>
+<div class="yr">2022</div>
+<h3>SIKE: supersingular isogenies</h3>
+<p>SIDH/SIKE hid a secret walk in the graph of supersingular elliptic curves linked by isogenies. Castryck and Decru gave an efficient key-recovery attack (ePrint July 2022, Eurocrypt 2023), using a 1997 theorem of Ernst Kani about gluing pairs of elliptic curves into abelian surfaces. Their preliminary version reports breaking the NIST level-1 parameters in about an hour on one core. Maino–Martindale–Panny–Pope–Wesolowski and Robert found related attacks independently.</p>
+<p><b>Why a Ramanujan specialist should care:</b> the supersingular <span class="m">\ell</span>-isogeny graphs are Ramanujan graphs, as Pizer (1990) showed using Hecke operators on weight-2 modular forms. That spectral gap gives the rapid mixing the scheme relied on. The break did not touch this; it exploited the extra torsion-point images SIDH had to publish. Isogeny schemes that don't publish them (CSIDH, SQIsign) are unaffected.</p>
+</article>
+<article>
+<div class="yr">2022</div>
+<h3>Rainbow: multivariate quadratics</h3>
+<p>Rainbow, a third-round NIST signature finalist, hid a layered system of quadratic equations over a finite field. Ward Beullens' paper, titled with some relish <i>Breaking Rainbow takes a weekend on a laptop</i> (Crypto 2022), combined a new structural "rectangular MinRank" view with existing algebra to recover keys for the level-1 parameters.</p>
+<p><b>The near miss on lattices:</b> in April 2024 Yilei Chen posted a claimed polynomial-time quantum algorithm for LWE with certain parameters. Within about ten days a bug was found and the claim withdrawn. It is a model of how the field tests itself, and a reminder that lattice security is a well-tested conjecture, not a theorem.</p>
+</article>
+</div>
+</div></section>
+
+<style>
+.std{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:16px}
+.std div{border-top:4px solid var(--g);padding:12px 4px}
+.std b{font-family:"Space Grotesk";font-size:22px;display:block}
+</style>
+<section id="now"><div class="wrap">
+<h2>What is standardised now (December 2026)</h2>
+<div class="std">
+<div><b>ML-KEM</b>FIPS 203, Aug 2024. Key encapsulation from Module-LWE (was CRYSTALS-Kyber).</div>
+<div><b>ML-DSA</b>FIPS 204, Aug 2024. Signatures from Module-LWE/SIS (was CRYSTALS-Dilithium).</div>
+<div><b>SLH-DSA</b>FIPS 205, Aug 2024. Stateless hash-based signatures (was SPHINCS+). Security rests only on hash functions.</div>
+<div><b>FN-DSA</b>FIPS 206, in development (Falcon). Compact lattice signatures over NTRU lattices.</div>
+<div><b>HQC</b>Selected March 2025 as a backup KEM based on error-correcting codes, a different hard problem from lattices.</div>
+</div>
+<p style="margin-top:18px">Note the design principle: NIST deliberately keeps a code-based and a hash-based option in reserve in case lattices ever fall the way SIKE and Rainbow did.</p>
+</div></section>
+
+<style>
+.verdict{background:var(--g);color:#fff}
+.verdict p{color:#eafff4}.verdict a{color:#fff}
+.verdict .big{font-family:"Space Grotesk",system-ui,sans-serif;font-size:clamp(22px,3vw,30px);line-height:1.25;color:#fff;max-width:40ch}
+.vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:22px 0}
+.vg div{background:var(--card);color:var(--ink);border-radius:14px;padding:18px}
+.vg b{font-family:"Space Grotesk";font-size:19px;display:block;margin-bottom:6px}
+.vg p{color:var(--ink);font-size:15.5px;margin:0}
+.ineq{background:rgba(0,0,0,.14);border-radius:12px;padding:14px 18px;margin:16px 0}
+</style>
+<section id="verdict" class="verdict"><div class="wrap">
+<h2>So, are we doomed?</h2>
+<p class="big">No. But RSA and elliptic-curve cryptography are on borrowed time, and the race is between building the machine and finishing the switch.</p>
+<div class="vg">
+<div><b>1. The break is coming</b><p>Shor's mathematics is settled; only the engineering is open, and it keeps getting cheaper. Gidney (2025) estimates RSA-2048 could fall in under a week to fewer than a million noisy qubits. In the Global Risk Institute's 2025 survey, 26 experts rated a cryptographically relevant quantum computer 28&ndash;49% likely within 10 years and 51&ndash;70% likely within 15.</p></div>
+<div><b>2. The replacements exist</b><p>ML-KEM, ML-DSA and SLH-DSA were published as US federal standards in August 2024. Symmetric ciphers such as AES only face Grover's square-root speed-up, so larger keys fix them. No known quantum algorithm gives a real shortcut against lattices.</p></div>
+<div><b>3. Time is the real enemy</b><p>Data encrypted today can be recorded now and decrypted once the machine exists. That is why the Australian Signals Directorate wants traditional public-key cryptography retired by the end of 2030 (see its words above).</p></div>
+<div><b>4. Lattices are a conjecture, not a theorem</b><p>SIKE and Rainbow fell to classical maths overnight, and a 2024 lattice scare lasted ten days before a bug was found. NIST keeps code-based HQC and hash-based SLH-DSA in reserve in case lattices ever go the same way.</p></div>
+</div>
+<div class="ineq">
+<p style="margin:0 0 6px"><b>Mosca's inequality</b>, the rule of thumb behind every migration plan. With <span class="m">x</span> the years your data must stay secret, <span class="m">y</span> the years the switch will take and <span class="m">z</span> the years until a quantum computer can break it:</p>
+<p class="m d">x + y > z \;\Longrightarrow\; \text{trouble.}</p>
+<p style="margin:0">A medical record or state secret with <span class="m">x=20</span> is already exposed if <span class="m">z</span> is 15.</p>
+</div>
+<p><b>Bottom line:</b> the mathematics of defence is in better shape than the mathematics of attack. The likely failures are practical: slow migration, old systems nobody updates, and long-lived secrets that have already been harvested.</p>
+</div></section>
+
+<section id="exercises"><div class="wrap">
+<h2>Exercises</h2>
+<details><summary>1. Factor 21 with base a = 2 using Shor's reduction (by hand).</summary><p>Powers of 2 mod 21: 2, 4, 8, 16, 11, 1, so <span class="m">r=6</span>. Then <span class="m">2^3=8</span>, <span class="m">\gcd(7,21)=7</span>, <span class="m">\gcd(9,21)=3</span>. Check it in the simulator above.</p></details>
+<details><summary>2. Why does the method fail when a^(r/2) ≡ −1 (mod N)?</summary><p>Then <span class="m">a^{r/2}+1\equiv 0</span>, so <span class="m">\gcd(a^{r/2}+1,N)=N</span>, and <span class="m">a^{r/2}-1\equiv -2</span>, which shares no factor with odd <span class="m">N</span>. Both gcds are trivial. Try N = 15, a = 14 in the simulator.</p></details>
+<details><summary>3. Show that (9,10), (7,7) and (3,1), (−1,2) generate the same lattice.</summary><p>Write the first basis in terms of the second: <span class="m">(9,10)=4(3,1)+3(-1,2)</span> and <span class="m">(7,7)=3(3,1)+2(-1,2)</span>. The change-of-basis matrix <span class="m">\begin{pmatrix}4&3\\3&2\end{pmatrix}</span> has determinant <span class="m">-1</span>, so its inverse is also an integer matrix. Both lattices have covolume <span class="m">|\det|=7</span>.</p></details>
+<details><summary>4. Roughly how many Grover iterations for a 128-bit key? For 256-bit?</summary><p><span class="m">\tfrac{\pi}{4}\cdot 2^{64}\approx 1.4\times10^{19}</span> and <span class="m">\tfrac{\pi}{4}\cdot 2^{128}\approx 2.7\times10^{38}</span>. The second is far beyond any conceivable machine.</p></details>
+<details><summary>5. In the LWE toy, why is the recovered secret not merely "a bit off" but completely wrong?</summary><p>Elimination computes <span class="m">\mathbf s' = A^{-1}\mathbf b = \mathbf s + A^{-1}\mathbf e \pmod q</span>. The entries of <span class="m">A^{-1}</span> mod 97 are typically large, so <span class="m">A^{-1}\mathbf e</span> is essentially uniform mod 97. Small error in, uniform error out.</p></details>
+</div></section>
+
+<style>
+.refs ol{padding-left:1.3em}.refs li{margin:.5em 0;max-width:90ch}
+</style>
+<section id="refs" class="refs"><div class="wrap">
+<h2>References</h2>
+<ol>
+<li>P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, <i>SIAM J. Comput.</i> 26(5), 1997, 1484–1509; preliminary version FOCS 1994. <a href="https://arxiv.org/abs/quant-ph/9508027">arXiv:quant-ph/9508027</a></li>
+<li>L. K. Grover, A fast quantum mechanical algorithm for database search, <i>STOC</i> 1996. <a href="https://arxiv.org/abs/quant-ph/9605043">arXiv:quant-ph/9605043</a></li>
+<li>C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, <i>SIAM J. Comput.</i> 26(5), 1997. <a href="https://arxiv.org/abs/quant-ph/9701001">arXiv:quant-ph/9701001</a></li>
+<li>C. Gidney, M. Ekerå, How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits, <i>Quantum</i> 5, 433 (2021). <a href="https://arxiv.org/abs/1905.09749">arXiv:1905.09749</a></li>
+<li>C. Gidney, How to factor 2048 bit RSA integers with less than a million noisy qubits, 2025. <a href="https://arxiv.org/abs/2505.15917">arXiv:2505.15917</a>; summary and historical estimates (incl. the 2012 billion-qubit figure): <a href="https://blog.google/security/tracking-cost-of-quantum-factori/">Google Security blog, May 2025</a></li>
+<li>A. K. Lenstra, H. W. Lenstra Jr., L. Lovász, Factoring polynomials with rational coefficients, <i>Math. Ann.</i> 261 (1982), 515–534.</li>
+<li>O. Regev, On lattices, learning with errors, random linear codes, and cryptography, <i>J. ACM</i> 56(6), Art. 34 (2009). <a href="https://cims.nyu.edu/~regev/papers/qcrypto.pdf">PDF</a></li>
+<li>W. Castryck, T. Decru, An efficient key recovery attack on SIDH, <i>Eurocrypt 2023</i>, LNCS 14008, 423–447. <a href="https://eprint.iacr.org/2022/975">ePrint 2022/975</a></li>
+<li>L. Maino, C. Martindale, L. Panny, G. Pope, B. Wesolowski, A direct key recovery attack on SIDH, <i>Eurocrypt 2023</i>. <a href="https://www.iacr.org/archive/eurocrypt2023/14004137/14004137.pdf">PDF</a></li>
+<li>A. K. Pizer, Ramanujan graphs and Hecke operators, <i>Bull. AMS</i> 23(1) (1990), 127–137.</li>
+<li>W. Beullens, Breaking Rainbow takes a weekend on a laptop, <i>Crypto 2022</i>, LNCS 13508. <a href="https://doi.org/10.1007/978-3-031-15979-4_16">doi:10.1007/978-3-031-15979-4_16</a></li>
+<li>Y. Chen, Quantum algorithms for lattice problems, 2024 (claim withdrawn after a bug was found). <a href="https://eprint.iacr.org/2024/555">ePrint 2024/555</a>; see also <a href="https://scottaaronson.blog/?p=7946">S. Aaronson's account</a></li>
+<li>NIST, Post-Quantum Cryptography Standardization (FIPS 203, 204, 205; FIPS 206 in development; HQC selection). <a href="https://csrc.nist.gov/pqc-standardization">csrc.nist.gov/pqc-standardization</a>; <a href="https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption">HQC announcement</a></li>
+<li>M. Mosca, M. Piani, Quantum Threat Timeline Report 2025, Global Risk Institute and evolutionQ. <a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">globalriskinstitute.org</a> (also the source of the shelf-life, migration-time and threat-time framing of Mosca's inequality)</li>
+<li>Australian Signals Directorate, Planning for post-quantum cryptography (updated Sept 2025). <a href="https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography">cyber.gov.au</a></li>
+<li>Australian Signals Directorate, Stay ahead of the quantum threat with post-quantum cryptography, 22 Sept 2025. <a href="https://www.cyber.gov.au/about-us/view-all-content/news/stay-ahead-of-the-quantum-threat-with-post-quantum-cryptography">cyber.gov.au</a></li>
+<li>ASD's ACSC, Annual Cyber Threat Report 2025&ndash;26, Preparing for post-quantum cryptography. <a href="https://www.cyber.gov.au/publication/annual-cyber-threat-report-2025-26/resilience/preparing-for-post-quantum-cryptography">cyber.gov.au</a></li>
+</ol>
+<p class="small">The simulator computes the exact measurement distribution for the textbook circuit on small N; it is a classical simulation for teaching and runs nothing quantum.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+// ---------- maths render ----------
+const tex=()=>{if(!window.katex)return;document.querySelectorAll('.m').forEach(el=>{try{katex.render(el.textContent,el,{displayMode:el.classList.contains('d'),throwOnError:false})}catch(e){}})};
+tex();
+
+// ---------- data rows ----------
+const map=[
+['RSA','Integer factorisation','Shor: polynomial time on a large quantum computer','dead','Broken by CRQC'],
+['Diffie–Hellman, ECDH, ECDSA','Discrete logarithm (finite field or elliptic curve)','Shor (period finding in two variables)','dead','Broken by CRQC'],
+['AES, SHA-2, SHA-3','Generic key or preimage search','Grover: square-root speed-up only','mid','Use larger sizes'],
+['ML-KEM, ML-DSA, FN-DSA','Module-LWE / NTRU lattices','Best known: lattice reduction (BKZ), exponential; no efficient quantum algorithm known','ok','Standardised'],
+['SLH-DSA','Hash function security','Grover only','ok','Standardised'],
+['HQC','Decoding random quasi-cyclic codes','Best known: information-set decoding, exponential','ok','Selected 2025'],
+['SIKE','Supersingular isogeny walk with torsion data','Castryck–Decru 2022: classical, efficient','dead','Broken classically'],
+['Rainbow','Multivariate quadratic equations','Beullens 2022: classical, a weekend on a laptop','dead','Broken classically']];
+document.getElementById('mapRows').innerHTML=map.map(r=>`<div class="row"><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span><span class="chip c-${r[3]}">${r[4]}</span></div>`).join('');
+
+const cost=[['2012','about 1 billion',9],['2019','20 million, 8 hours',Math.log10(2e7)],['2025','under 1 million, under a week',6]];
+document.getElementById('costRows').innerHTML=cost.map(c=>`<div class="r"><b>${c[0]}</b><div class="bar" style="width:${Math.max(35,c[2]/9*100)}%">${c[1]}</div></div>`).join('');
+
+// ---------- Shor ----------
+const Ns=[15,21,33,35,39,51,55,57,65,77,85,91];
+const sN=document.getElementById('sN'),sA=document.getElementById('sA');
+sN.innerHTML=Ns.map(n=>`<option>${n}</option>`).join('');
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return Math.abs(a)};
+const pw=(a,e,n)=>{let r=1;a%=n;while(e>0){if(e&1)r=r*a%n;a=a*a%n;e>>=1}return r};
+const order=(a,n)=>{let x=a%n,r=1;while(x!==1){x=x*a%n;r++;if(r>n)return 0}return r};
+let dist=null,Q=0,r=0;
+function setup(){
+  const N=+sN.value,a=+sA.value,steps=document.getElementById('sSteps');
+  const bars=document.getElementById('sBars'),hist=document.getElementById('sHist');
+  dist=null;
+  if(!(a>=2&&a<N)){steps.innerHTML='<p class="bad">Choose 2 ≤ a < N.</p>';bars.innerHTML='';hist.innerHTML='';return}
+  const g=gcd(a,N);
+  if(g>1){steps.innerHTML=`<p class="ok">Lucky: gcd(${a}, ${N}) = ${g}, so ${N} = ${g} × ${N/g} with no quantum step needed. Real RSA moduli make this astronomically unlikely; try another a.</p>`;bars.innerHTML='';hist.innerHTML='';return}
+  r=order(a,N);
+  const L=Math.min(48,Math.max(24,2*r+2));let h='';
+  for(let x=0;x<L;x++){const v=pw(a,x,N);h+=`<div class="${x>=1&&x<=r?'p':''}" style="height:${Math.max(3,v/N*100)}%" title="${a}^${x} mod ${N} = ${v}"></div>`}
+  bars.innerHTML=h;
+  let q=1;while((1<<q)<N*N)q++;Q=1<<q;
+  const m=Math.floor(Q/r);dist=new Float64Array(Q);let tot=0;
+  for(let y=0;y<Q;y++){const t=Math.PI*r*y/Q,s=Math.sin(t);const p=Math.abs(s)<1e-12?m*m:(Math.sin(m*t)/s)**2;dist[y]=p;tot+=p}
+  for(let y=0;y<Q;y++)dist[y]/=tot;
+  const B=128,bin=new Float64Array(B);for(let y=0;y<Q;y++)bin[Math.floor(y*B/Q)]+=dist[y];
+  const mx=Math.max(...bin);hist.innerHTML=Array.from(bin,v=>`<div style="height:${v/mx*100}%"></div>`).join('');
+  steps.innerHTML=`<p>gcd(${a}, ${N}) = 1, so a is a unit mod ${N}. The hidden period is r = ${r}. Using Q = 2<sup>${q}</sup> = ${Q} ≥ N² = ${N*N}. Press <b>Measure</b>.</p>`;
+}
+function cf(y,Qv,N){ // convergent denominators of y/Q
+  let a0=y,b0=Qv,p0=0,p1=1,q0=1,q1=0,out=[];
+  while(b0){const t=Math.floor(a0/b0);[a0,b0]=[b0,a0-t*b0];[p0,p1]=[p1,t*p1+p0];[q0,q1]=[q1,t*q1+q0];if(q1>=N)break;out.push([p1,q1])}
+  return out}
+function measure(){
+  if(!dist){setup();if(!dist)return}
+  const N=+sN.value,a=+sA.value,steps=document.getElementById('sSteps');
+  let u=Math.random(),y=0;while(y<Q-1&&(u-=dist[y])>0)y++;
+  let html=`<p>Measured y = ${y}, so y/Q = ${y}/${Q} ≈ ${(y/Q).toFixed(5)}.</p>`;
+  if(y===0){steps.innerHTML=html+'<p class="bad">y = 0 carries no information (c = 0). Measure again.</p>';return}
+  const conv=cf(y,Q,N);const last=conv[conv.length-1];
+  html+=`<p>Continued-fraction convergents with denominator < ${N}: ${conv.map(c=>c[0]+'/'+c[1]).join(', ')}.</p>`;
+  let cand=last[1],k=1,found=0;
+  while(cand*k<=N){if(pw(a,cand*k,N)===1){found=cand*k;break}k++}
+  if(!found){steps.innerHTML=html+'<p class="bad">No candidate satisfies a^r ≡ 1. Measure again.</p>';return}
+  html+=`<p>Candidate r = ${cand}${k>1?` (×${k}, because gcd(c, r) > 1)`:''} → r = ${found}, and ${a}<sup>${found}</sup> ≡ 1 (mod ${N}). ✓</p>`;
+  if(found%2){steps.innerHTML=html+`<p class="bad">r is odd, so a<sup>r/2</sup> is not an integer power. Pick another a.</p>`;return}
+  const h=pw(a,found/2,N);
+  if(h===N-1){steps.innerHTML=html+`<p class="bad">a<sup>r/2</sup> ≡ −1 (mod ${N}): the gcds are trivial. Pick another a.</p>`;return}
+  const f1=gcd(h-1,N),f2=gcd(h+1,N);
+  steps.innerHTML=html+`<p>a<sup>r/2</sup> = ${a}<sup>${found/2}</sup> ≡ ${h}. gcd(${h-1}, ${N}) = ${f1}, gcd(${h+1}, ${N}) = ${f2}.</p><p class="ok">${N} = ${f1} × ${N/f1}</p>`;
+}
+sN.addEventListener('change',setup);sA.addEventListener('input',setup);
+document.getElementById('sRand').addEventListener('click',()=>{const N=+sN.value;sA.value=2+Math.floor(Math.random()*(N-3));setup()});
+document.getElementById('sMeas').addEventListener('click',measure);
+setup();
+
+// ---------- Lattice ----------
+const svg=document.getElementById('latSvg'),lLog=document.getElementById('lLog');
+const U=[[3,1],[-1,2]];let start=[[9,10],[7,7]],B=[[9,10],[7,7]],done=false,nstep=0;
+const dot=(u,v)=>u[0]*v[0]+u[1]*v[1],nrm=u=>Math.sqrt(dot(u,u));
+const NS='http://www.w3.org/2000/svg';
+function drawLat(){
+  let s='<g transform="scale(1,-1)">';
+  for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){const x=i*U[0][0]+j*U[1][0],y=i*U[0][1]+j*U[1][1];if(Math.abs(x)<=15.5&&Math.abs(y)<=15.5)s+=`<circle cx="${x}" cy="${y}" r=".28" fill="currentColor" opacity=".55"/>`}
+  const col=['var(--g)','var(--warn)'];
+  B.forEach((b,k)=>{s+=`<line x1="0" y1="0" x2="${b[0]}" y2="${b[1]}" stroke="${col[k]}" stroke-width=".35" stroke-linecap="round"/><circle cx="${b[0]}" cy="${b[1]}" r=".55" fill="${col[k]}"/>`});
+  s+='<circle cx="0" cy="0" r=".45" fill="currentColor"/></g>';
+  svg.innerHTML=s;svg.style.color='var(--ink)';
+  const ang=Math.acos(Math.abs(dot(B[0],B[1]))/(nrm(B[0])*nrm(B[1])))*180/Math.PI;
+  lLog.innerHTML=`b1 = (${B[0]}), |b1| = ${nrm(B[0]).toFixed(2)}<br>b2 = (${B[1]}), |b2| = ${nrm(B[1]).toFixed(2)}<br>angle between = ${ang.toFixed(1)}°, det = ${Math.abs(B[0][0]*B[1][1]-B[0][1]*B[1][0])}`+(done?`<br><span class="ok">Reduced after ${nstep} steps: b1 is a shortest nonzero vector.</span>`:'');
+}
+function step(){
+  if(done)return;
+  if(dot(B[0],B[0])>dot(B[1],B[1])){B=[B[1],B[0]]}
+  const mu=Math.round(dot(B[0],B[1])/dot(B[0],B[0]));
+  nstep++;
+  if(mu===0){done=true}else{B[1]=[B[1][0]-mu*B[0][0],B[1][1]-mu*B[0][1]];if(dot(B[1],B[1])>=dot(B[0],B[0])){const mu2=Math.round(dot(B[0],B[1])/dot(B[0],B[0]));if(mu2===0)done=true}}
+  drawLat();
+}
+function reset(){B=start.map(v=>v.slice());done=false;nstep=0;drawLat()}
+function fresh(){
+  for(let t=0;t<200;t++){
+    let M=[[1,0],[0,1]];for(let k=0;k<4;k++){const c=Math.floor(Math.random()*5)-2;if(Math.random()<.5)M=[[M[0][0]+c*M[1][0],M[0][1]+c*M[1][1]],M[1]];else M=[M[0],[M[1][0]+c*M[0][0],M[1][1]+c*M[0][1]]]}
+    const b=M.map(r=>[r[0]*U[0][0]+r[1]*U[1][0],r[0]*U[0][1]+r[1]*U[1][1]]);
+    if(b.every(v=>Math.abs(v[0])<=14&&Math.abs(v[1])<=14)&&nrm(b[0])+nrm(b[1])>18){start=b;break}}
+  reset()}
+document.getElementById('lStep').addEventListener('click',step);
+document.getElementById('lReset').addEventListener('click',reset);
+document.getElementById('lNew').addEventListener('click',fresh);
+drawLat();
+
+// ---------- LWE ----------
+const q=97,n=3,rows=6;let A,s,e;
+const md=x=>((x%q)+q)%q;
+const inv=x=>pw(md(x),q-2,q);
+function newLWE(){
+  do{A=Array.from({length:rows},()=>Array.from({length:n},()=>Math.floor(Math.random()*q)));}while(!solve(A.slice(0,n),[0,0,0]));
+  s=Array.from({length:n},()=>Math.floor(Math.random()*q));e=Array.from({length:rows},()=>Math.floor(Math.random()*5)-2);renderLWE()}
+function solve(M,b){
+  const a=M.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let p=-1;for(let r2=c;r2<n;r2++)if(md(a[r2][c])){p=r2;break}if(p<0)return null;[a[c],a[p]]=[a[p],a[c]];
+    const iv=inv(a[c][c]);a[c]=a[c].map(v=>md(v*iv));
+    for(let r2=0;r2<n;r2++)if(r2!==c){const f=a[r2][c];a[r2]=a[r2].map((v,k)=>md(v-f*a[c][k]))}}
+  return a.map(r=>r[n])}
+function renderLWE(){
+  const noisy=document.getElementById('wNoise').checked;
+  const b=A.map((r,i)=>md(dot3(r,s)+(noisy?e[i]:0)));
+  document.getElementById('wTab').innerHTML='<tr><th>a₁</th><th>a₂</th><th>a₃</th><th>b</th>'+(noisy?'<th>hidden e</th>':'')+'</tr>'+A.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${b[i]}</b></td>${noisy?`<td>${e[i]}</td>`:''}</tr>`).join('');
+  const sol=solve(A.slice(0,n),b.slice(0,n));
+  const ok=sol.every((v,i)=>v===s[i]);
+  document.getElementById('wOut').innerHTML=`<p>True secret s = (${s.join(', ')})</p><p>Elimination on rows 1–3 gives s′ = (${sol.join(', ')}) <span class="${ok?'ok':'bad'}">${ok?'✓ exact':'✗ unrelated to s'}</span></p>`+(noisy?'<p class="small">With noise, checking s′ against rows 4–6 also fails. Errors of ±2 have become uniform garbage mod 97.</p>':'<p class="small">No noise: three equations, three unknowns, done.</p>');
+}
+const dot3=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
+document.getElementById('wNoise').addEventListener('change',renderLWE);
+document.getElementById('wNew').addEventListener('click',newLWE);
+newLWE();
+}
+</script>
+</body>
+</html>
