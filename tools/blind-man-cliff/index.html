@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Blind Man and the Cliff: A Random Walk That's a Coin Toss</title>
+<meta name="description" content="A blind man one step from a cliff edge steps toward it with chance 1/3 and away with chance 2/3. What is the chance he eventually falls? Simulate it, then see why the answer is exactly one half." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Cpath d='M6 20 H26' stroke='%2358d3c9' stroke-width='2'/%3E%3Cpath d='M9 20 V28' stroke='%23ef8452' stroke-width='2'/%3E%3Ccircle cx='15' cy='10' r='2.5' fill='none' stroke='%23e3a548' stroke-width='1.6'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' },
+    startup: {
+      pageReady() {
+        return MathJax.startup.defaultPageReady().then(() => {
+          const fixBaselines = () => {
+            document.querySelectorAll('.writeup mjx-container:not([display="true"]), .panel-note mjx-container:not([display="true"])').forEach((c) => {
+              const svg = c.querySelector('svg');
+              if (!svg) return;
+              const match = (svg.getAttribute('style') || '').match(/vertical-align:\s*(-?[\d.]+)(ex|px)/);
+              if (match) c.style.verticalAlign = match[1] + match[2];
+            });
+          };
+          fixBaselines();
+          new MutationObserver(fixBaselines).observe(document.body, { childList: true, subtree: true });
+        });
+      }
+    }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="Blind Man and the Cliff tool logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M6 20 H26" stroke="var(--c-a)" stroke-width="2"/>
+        <path d="M9 20 V28" stroke="var(--ext-color)" stroke-width="2"/>
+        <circle cx="15" cy="10" r="2.5" stroke="var(--c-b)" stroke-width="1.6"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">The Blind Man and the Cliff</span>
+        <span class="brand-sub">A random walk with a coin-toss answer</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-wrap">
+      <div class="game-area">
+
+        <div class="scene-wrap">
+          <div class="chart-title"><span>One blind man</span><span class="chart-count" id="stepCount">0 steps</span></div>
+          <svg id="cliffScene" viewBox="0 0 640 170" aria-label="A cliff edge on the left, numbered positions along the ground, and the blind man standing on one of them"></svg>
+          <svg id="walkTrace" viewBox="0 0 640 150" aria-label="Trace of the man's position over time"></svg>
+          <div class="scene-status" id="sceneStatus">Press <strong>Walk</strong> to send him off.</div>
+          <div class="walk-controls">
+            <button class="btn btn-primary" id="walkBtn" type="button">Walk</button>
+            <button class="btn btn-ghost" id="stepBtn" type="button">One step</button>
+            <button class="btn btn-ghost" id="resetWalkBtn" type="button">Back to the start</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-title">
+            <span>Share of walkers who went over the edge</span>
+            <span class="chart-count" id="chartCount">0 walkers</span>
+          </div>
+          <svg id="fracChart" viewBox="0 0 640 220" aria-label="Line chart of the share of simulated walkers who fell, settling onto the theoretical value"></svg>
+        </div>
+
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <div class="panel-section">
+        <h2 class="panel-title">The rules</h2>
+        <div class="field">
+          <label for="pSelect">Chance of a step toward the edge</label>
+          <select id="pSelect">
+            <option value="1/5">1/5</option>
+            <option value="1/4">1/4</option>
+            <option value="1/3" selected>1/3 (the puzzle)</option>
+            <option value="2/5">2/5</option>
+            <option value="1/2">1/2 (a fair coin)</option>
+            <option value="3/5">3/5</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="startPos">Starting steps from the edge <span class="live-val" id="startLiveVal">1</span></label>
+          <input type="range" id="startPos" min="1" max="5" step="1" value="1" />
+          <div class="n-scale-note"><span>1</span><span>5</span></div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Send many walkers</h2>
+        <div class="field">
+          <label for="batchSize">Walkers per batch <span class="live-val" id="batchLiveVal">500</span></label>
+          <input type="range" id="batchSize" min="100" max="5000" step="100" value="500" />
+          <div class="n-scale-note"><span>100</span><span>5000</span></div>
+        </div>
+        <button class="btn btn-primary btn-block" id="runBatchBtn" type="button">Run batch</button>
+        <button class="btn btn-ghost btn-block" id="resetBtn" type="button">Reset results</button>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Results so far</h2>
+        <div class="readout">
+          <div class="readout-row"><span class="pair-label">Walkers sent</span><span class="coord" id="outWalkers">0</span></div>
+          <div class="readout-row"><span class="pair-label">Went over</span><span class="coord" id="outFell">0</span></div>
+          <div class="readout-row highlight"><span class="pair-label">Share who fell</span><span class="coord" id="outShare">n/a</span></div>
+          <div class="readout-row"><span class="pair-label">Theory</span><span class="coord" id="outTheory">0.5000</span></div>
+        </div>
+      </div>
+
+      <div class="panel-section panel-note">
+        <h2 class="panel-title">How the simulation decides</h2>
+        <p id="ruleNote">A walker who falls is counted at once. A walker who gets far enough out that his chance of ever coming back is below one in a billion is counted as safe. With a fair coin or worse he always comes back eventually, so those walks are followed for up to 100,000 steps and any still going are shown as unfinished.</p>
+      </div>
+
+    </aside>
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+
+      <p class="kicker">A random walk on the edge</p>
+      <h1>The Blind Man and the Cliff</h1>
+      <p class="lede">A blind man stands one step from the edge of a cliff. Each step he takes goes toward the edge with probability \(\tfrac13\) and away from it with probability \(\tfrac23\). He could wander forever; the only way he stops is by going over. What is the probability that he eventually falls? He is twice as likely to step away as toward, yet the answer is a coin toss: exactly \(\tfrac12\).</p>
+
+      <figure class="video-figure">
+        <video controls playsinline preload="metadata" poster="media/poster.jpg">
+          <source src="media/blind-man-cliff.mp4" type="video/mp4" />
+          Your browser can't play this video. <a href="media/blind-man-cliff.mp4">Download it instead.</a>
+        </video>
+        <figcaption>The whole argument in 1 minute 44 seconds (no sound needed).</figcaption>
+      </figure>
+
+      <h2>The key idea: two steps out is one step out, twice</h2>
+      <p>Let \(P\) be the probability that he eventually falls when he starts one step from the edge, and \(P_2\) the same probability when he starts two steps out. To fall from two steps out he must first, at some point, reach the position one step out, and then, from there, go over. Getting from position 2 to position 1 is exactly the original problem shifted along by one step, so it has probability \(P\). Once he is at position 1, the walk starts afresh, and falling from there has probability \(P\) again. So</p>
+      <p>\[ P_2 = P \cdot P = P^2. \]</p>
+
+      <h2>Look at the first step</h2>
+      <p>From position 1, his first step either takes him straight over the edge (probability \(\tfrac13\)) or back to position 2 (probability \(\tfrac23\)), from where he falls with probability \(P_2 = P^2\):</p>
+      <p>\[ P = \tfrac13 \cdot 1 + \tfrac23 \cdot P^2 \quad\Longrightarrow\quad 2P^2 - 3P + 1 = 0 \quad\Longrightarrow\quad (2P-1)(P-1) = 0. \]</p>
+      <p>So \(P = \tfrac12\) or \(P = 1\). The algebra cannot choose between them.</p>
+
+      <h2>Why the answer is not 1</h2>
+      <p>The intuition: on average he drifts \(\tfrac23 - \tfrac13 = \tfrac13\) of a step away from the edge with every step, so there is a real chance he wanders off and never returns. To make that rigorous, put a safety wall \(N\) steps out and say he is safe if he reaches it. Writing \(h_k\) for the chance of falling from position \(k\),</p>
+      <p>\[ h_k = \tfrac13 h_{k-1} + \tfrac23 h_{k+1}, \qquad h_0 = 1, \quad h_N = 0. \]</p>
+      <p>This second-order difference equation has characteristic equation \(2r^2 - 3r + 1 = 0\), the same quadratic as before, with roots \(1\) and \(\tfrac12\). So \(h_k = A + B\left(\tfrac12\right)^k\), and the two boundary conditions give</p>
+      <p>\[ h_1 = \frac{\tfrac12 - \left(\tfrac12\right)^N}{1 - \left(\tfrac12\right)^N} \;\longrightarrow\; \tfrac12 \quad \text{as } N \to \infty. \]</p>
+      <p>Moving the wall further out can only make falling more likely, and in the limit the probability climbs to \(\tfrac12\), never to \(1\). The general theorem behind this is that hitting probabilities are always the <em>smallest</em> non-negative solution of their equations (J. R. Norris, <em>Markov Chains</em>, Cambridge University Press, 1997, Theorem 1.3.2). James Pitman's Berkeley lecture notes work through this same walk and pick the smaller root in just this way (<a href="https://www.stat.berkeley.edu/~pitman/s205s03/lecture2.pdf" target="_blank" rel="noopener">Stat 205B, Lecture 2</a>).</p>
+
+      <div class="result-box">
+        <strong>The answer:</strong> \(P = \tfrac12\). From \(k\) steps out the chance of falling is \(\left(\tfrac12\right)^k\). In general, if he steps toward the edge with probability \(p\) and away with \(q = 1 - p\), the chance of falling from \(k\) steps out is \((p/q)^k\) when \(p &lt; q\), and \(1\) when \(p \ge q\): even with a fair coin he is certain to go over eventually.
+      </div>
+
+      <h2>The same answer as an infinite series</h2>
+      <p>Another way in is to add up every route to the edge. He can only go over for the first time on an odd-numbered step, \(2n+1\), having taken \(n\) steps away and \(n+1\) toward, without touching the edge earlier. The number of such routes is the Catalan number \(C_n\): 1, 1, 2, 5, 14, 42, ... (<a href="https://oeis.org/A000108" target="_blank" rel="noopener">OEIS A000108</a>). So</p>
+      <p>\[ P = \sum_{n=0}^{\infty} C_n \left(\tfrac13\right)^{n+1}\left(\tfrac23\right)^{n} = \tfrac13\, C\!\left(\tfrac29\right), \qquad C(x) = \sum_{n\ge 0} C_n x^n = \frac{1 - \sqrt{1-4x}}{2x}. \]</p>
+      <p>With \(x = \tfrac29\), \(\sqrt{1-4x} = \tfrac13\), so \(C = \tfrac32\) and \(P = \tfrac12\). This is how the infinite sum collapses into the closed form: the Catalan generating function satisfies \(C = 1 + xC^2\), and putting \(C = P/p\) turns that into \(P = p + qP^2\), our quadratic again. The other root, \(P = 1\), comes from the \(+\) sign on the square root, which the power series cannot take because it must stay finite at \(x = 0\). The series converges slowly: about 0.493 after 11 terms and 0.499 after 21.</p>
+
+      <h2>Now make it money</h2>
+      <p>Replace each step with a dollar. Each round you win $1 with probability \(\tfrac23\) and lose $1 with probability \(\tfrac13\), so on average you gain about 33 cents a round. If you start with $\(k\) and keep playing against an opponent with unlimited funds, the chance that you are ever wiped out is \(\left(\tfrac12\right)^k\):</p>
+      <table class="ruin">
+        <thead><tr><th>Starting capital</th><th>Chance of ever going broke</th></tr></thead>
+        <tbody>
+          <tr><td>$1</td><td>50%</td></tr>
+          <tr><td>$2</td><td>25%</td></tr>
+          <tr><td>$3</td><td>12.5%</td></tr>
+          <tr><td>$5</td><td>3.1%</td></tr>
+          <tr><td>$10</td><td>0.1%</td></tr>
+        </tbody>
+      </table>
+      <p>A venture with the odds in its favour can still be ruined if it starts on a thin buffer, and each extra dollar of capital halves the risk. Doubling your capital squares the risk of ruin rather than halving it. This is the classical gambler's ruin problem (W. Feller, <em>An Introduction to Probability Theory and Its Applications</em>, Vol. 1, Chapter XIV), and the same idea underpins the ruin theory insurers use to set their reserves.</p>
+
+    </div>
+  </article>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
