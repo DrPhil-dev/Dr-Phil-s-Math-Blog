@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 13: Ramanujan's &tau;(n) | From Euclid to Ramanujan</title>
+<meta name="description" content="Lesson 13 of a guided tour of Dr Phil's master's thesis on Ramanujan's tau-function: the coefficients tau(n) of Delta, and the three properties Ramanujan noticed in 1916. Calculate tau(n) exactly and test each observation yourself." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23f2f4f6' stroke-width='1.6'/%3E%3Cpath d='M6 9 A11 11 0 0 1 26 9' fill='none' stroke='%2358d3c9' stroke-width='1.8'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wide">
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="Lesson 13 logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="3" y="9" width="26" height="14" fill="var(--c-a)" fill-opacity="0.18"/>
+        <path d="M3 9 H29 M3 23 H29" stroke="var(--c-a)" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+        <circle cx="6" cy="13" r="1.6" fill="var(--c-c)"/><circle cx="10" cy="20" r="1.6" fill="var(--c-c)"/>
+        <circle cx="14" cy="11" r="1.6" fill="var(--c-c)"/><circle cx="18" cy="17" r="1.6" fill="var(--c-c)"/>
+        <circle cx="22" cy="21" r="1.6" fill="var(--c-c)"/><circle cx="26" cy="12" r="1.6" fill="var(--c-c)"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Lesson 13: Ramanujan's &tau;(n)</span>
+        <span class="brand-sub">From Euclid to Ramanujan, a guided tour</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-wrap">
+      <div class="chart-wrap">
+        <svg id="chart" aria-label="Chart of tau(p) divided by 2 p to the power 11/2 for every prime p up to 3000. Every dot lies between minus 1 and 1, which is Ramanujan's third observation. Tap a dot to pick that prime."></svg>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <div class="panel-section">
+        <h2 class="panel-title">Look up any value</h2>
+        <div class="nrow">
+          <span>n =</span>
+          <button class="btn btn-ghost" type="button" id="nDown" aria-label="Previous n">&minus;</button>
+          <input type="number" id="nIn" min="1" max="3000" value="6" aria-label="n" />
+          <button class="btn btn-ghost" type="button" id="nUp" aria-label="Next n">+</button>
+        </div>
+        <div class="readout"><p class="ro" id="ro1"></p></div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Observation 1: multiplying</h2>
+        <div class="nrow">
+          <span>m =</span><input type="number" id="m1" min="1" value="2" aria-label="m" />
+          <span>n =</span><input type="number" id="n1" min="1" value="3" aria-label="n" />
+        </div>
+        <div class="presets" style="grid-template-columns: 1fr 1fr">
+          <button class="btn btn-ghost" type="button" id="coBtn">No common factor</button>
+          <button class="btn btn-ghost" type="button" id="shBtn">Sharing a factor</button>
+        </div>
+        <div class="readout"><p class="ro" id="ro2"></p></div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Observation 2: powers of a prime</h2>
+        <div class="primes" id="primeBtns">
+          <button class="btn btn-ghost" type="button" data-p="2">2</button>
+          <button class="btn btn-ghost" type="button" data-p="3">3</button>
+          <button class="btn btn-ghost" type="button" data-p="5">5</button>
+          <button class="btn btn-ghost" type="button" data-p="7">7</button>
+          <button class="btn btn-ghost" type="button" data-p="11">11</button>
+          <button class="btn btn-ghost" type="button" data-p="13">13</button>
+        </div>
+        <p class="ro" id="ro4" style="margin-top:0.5rem"></p>
+        <table class="ptab" id="ptab"></table>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Observation 3: how big</h2>
+        <p class="mode-help">Tap a dot on the chart to pick a prime.</p>
+        <div class="readout"><p class="ro" id="ro3"></p></div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+
+      <p class="kicker">From Euclid to Ramanujan &middot; Lesson 13 of 18</p>
+      <h1>Ramanujan's &tau;(n) and his three 1916 observations</h1>
+      <p class="lede">Write out &Delta;, the first cusp form, as a power series and its coefficients are a sequence of whole numbers called &tau;(n). They look like noise. In 1916 Ramanujan spotted three patterns in them that he could not prove. The rest of the thesis is the story of why they hold.</p>
+
+      <h2>The recap</h2>
+      <p>
+        Lesson 12 ended with &Delta; as the very first cusp form: weight 12, zero at i&infin;, and
+        alone in its space. Lesson 9 met its Fourier series. The thesis now gives the coefficients a
+        name (Definition 7.2.1):
+      </p>
+      <p style="text-align:center"><strong>&Delta;(z) = (2&pi;)&sup1;&sup2; &Sigma; &tau;(n) q<sup>n</sup>,&nbsp;&nbsp; q = e<sup>2&pi;iz</sup></strong></p>
+      <p>
+        That is all &tau;(n) is: the n-th coefficient. The first ten are (equation 7.3):
+      </p>
+      <table class="tau-table">
+        <tr><th>n</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+        <tr><th>&tau;(n)</th><td>1</td><td>&minus;24</td><td>252</td><td>&minus;1472</td><td>4830</td></tr>
+        <tr><th>n</th><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+        <tr><th>&tau;(n)</th><td>&minus;6048</td><td>&minus;16744</td><td>84480</td><td>&minus;113643</td><td>&minus;115920</td></tr>
+      </table>
+
+      <h2>Why whole numbers?</h2>
+      <p>
+        From Lesson 9, &Delta; = g&#8322;&sup3; &minus; 27g&#8323;&sup2;, and g&#8322; and g&#8323; are built from the divisor
+        sums &sigma;&#8323;(n) and &sigma;&#8325;(n). Multiplying out leaves (2&pi;)&sup1;&sup2;/1728 times a series with whole
+        number coefficients. The thesis shows that every one of those coefficients divides by
+        1728 = 12&sup3; (Theorem 4.9.1). The key step is that 5d&sup3; + 7d&#8309; is always a multiple of 12. So
+        every &tau;(n) is an integer, with &tau;(1) = 1. The thesis then works out &tau;(2) and &tau;(3) by hand
+        this way (Section 4.9.2). The companion page does exactly the same, with the computer
+        keeping every digit, up to n = 3000, and checks the division by 1728 every time.
+      </p>
+
+      <h2>Three patterns</h2>
+      <p>In 1916 Ramanujan observed, but could not prove, three properties (Section 7.2.1):</p>
+      <ol>
+        <li><strong>&tau;(mn) = &tau;(m)&tau;(n) whenever m and n have no common factor.</strong> For example
+          &tau;(6) = &tau;(2)&tau;(3) = (&minus;24)(252) = &minus;6048. A function with this property is called
+          <em>multiplicative</em> (Definition 7.2.4).</li>
+        <li><strong>For a prime p, &tau;(p<sup>r+1</sup>) = &tau;(p)&tau;(p<sup>r</sup>) &minus; p&sup1;&sup1;&tau;(p<sup>r&minus;1</sup>).</strong>
+          So the powers of each prime follow from &tau;(p) alone. For example
+          &tau;(4) = &tau;(2)&sup2; &minus; 2&sup1;&sup1; = 576 &minus; 2048 = &minus;1472.</li>
+        <li><strong>|&tau;(p)| &le; 2p<sup>11/2</sup> for every prime p.</strong> The coefficients grow, but never
+          faster than this.</li>
+      </ol>
+      <p>
+        Notice the condition in the first: &tau;(4) is not &tau;(2)&sup2; = 576. When m and n share a factor the
+        simple rule fails, and the second observation shows the correction. On the page, press
+        "Sharing a factor" to see the rule fail, and then the full rule that always holds.
+      </p>
+
+      <h2>Who proved them</h2>
+      <p>
+        Mordell proved the first two in 1917, in a paper that introduced the first examples of what
+        are now called Hecke operators. The third, <em>the Ramanujan conjecture</em>, waited until
+        1974, when Deligne proved it as a consequence of his proof of the Weil conjectures. The thesis
+        notes (Remark 7.2.2) that this proof uses the full force of Grothendieck's algebraic geometry,
+        has been estimated at 2,000 pages if written out from scratch, and is cited by Manin as a
+        probable record for the ratio of length of proof to length of statement.
+      </p>
+      <p>
+        Nothing in the definition of &tau;(n) hints at any of this. As the thesis puts it, that the Ramanujan
+        function is multiplicative "is not easy, and does not follow immediately from its definition"
+        (Section 7.10). Proving it is the main aim of the thesis (Theorem 7.10.3), and the next lesson
+        begins that proof.
+      </p>
+
+      <h2>A question still open</h2>
+      <p>
+        Lehmer conjectured that &tau;(n) is never zero (Section 4.9.2). It has been checked for enormous
+        ranges of n but is still unproved. The page confirms it, modestly, for every n up to 3000.
+      </p>
+
+      <div class="for-maths">
+        <h2>For the mathematicians</h2>
+        <p>
+          The proof of Theorem 4.9.1 writes &Delta; = ((2&pi;)&sup1;&sup2;/1728){(1 + 240A)&sup3; &minus; (1 &minus; 504B)&sup2;} with
+          A = &Sigma;&sigma;&#8323;(n)q<sup>n</sup> and B = &Sigma;&sigma;&#8325;(n)q<sup>n</sup>, and expands this as
+          12&sup2;(5A + 7B) + 12&sup3;(100A&sup2; &minus; 147B&sup2; + 8000A&sup3;). Since d&sup3;(5 + 7d&sup2;) &equiv; 0 (mod 12), 12&sup3;
+          divides every coefficient. The page computes &tau;(n) as the coefficients of (E&#8324;&sup3; &minus; E&#8326;&sup2;)/1728 in exact
+          integer arithmetic.
+        </p>
+        <p>
+          Observations 1 and 2 together are the single rule
+          &tau;(m)&tau;(n) = &Sigma;<sub>d | (m,n)</sub> d&sup1;&sup1;&tau;(mn/d&sup2;), the identity the page checks when m and n share a
+          factor. By Theorem 9.1.5 (with 2k = 12) it is equivalent to the Euler product
+          &Sigma;&tau;(n)n<sup>&minus;s</sup> = &prod;<sub>p</sub>(1 &minus; &tau;(p)p<sup>&minus;s</sup> + p<sup>11&minus;2s</sup>)<sup>&minus;1</sup>.
+          The quadratic 1 &minus; &tau;(p)X + p&sup1;&sup1;X&sup2; has both roots of absolute value p<sup>&minus;11/2</sup> exactly when &tau;(p)&sup2; &le; 4p&sup1;&sup1;, which is
+          observation 3: the chart plots &tau;(p)/2p<sup>11/2</sup>, which Deligne's theorem keeps in [&minus;1, 1].
+        </p>
+      </div>
+
+      <h2>Something to think about</h2>
+      <p>
+        On the page, press 2 under observation 2. Then &tau;(2) = &minus;24 is a multiple of 8,
+        &tau;(4) = &minus;1472 is a multiple of 8&sup2; = 64, and &tau;(8) = 84480 is a multiple of 8&sup3; = 512.
+        Using only the rule &tau;(2<sup>r+1</sup>) = &minus;24&tau;(2<sup>r</sup>) &minus; 2048&tau;(2<sup>r&minus;1</sup>),
+        can you see why &tau;(2<sup>r</sup>) is always a multiple of 8<sup>r</sup>?
+      </p>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Philip Bos, <em>On Ramanujan's &tau;-function, Modular Forms and Hecke Operators</em>, MSc thesis, School of Mathematics and Statistics, University of Sydney, 2017, Sections 4.9, 7.2 and 7.10, and Theorem 9.1.5.</li>
+        <li>S. Ramanujan, On certain arithmetical functions, <em>Transactions of the Cambridge Philosophical Society</em> 22 (1916), 159&ndash;184. <a href="https://ramanujan.sirinudi.org/Volumes/published/ram18.html">Online text</a>.</li>
+        <li>L. J. Mordell, On Mr Ramanujan's empirical expansions of modular functions, <em>Proceedings of the Cambridge Philosophical Society</em> 19 (1917), 117&ndash;124.</li>
+        <li>P. Deligne, La conjecture de Weil. I, <em>Publications Math&eacute;matiques de l'IH&Eacute;S</em> 43 (1974), 273&ndash;307. <a href="https://www.numdam.org/item/PMIHES_1974__43__273_0/">Numdam</a>.</li>
+        <li>D. H. Lehmer, Ramanujan's function &tau;(n), <em>Duke Mathematical Journal</em> 10 (1943), 483&ndash;492.</li>
+        <li>T. M. Apostol, <em>Modular Functions and Dirichlet Series in Number Theory</em>, 2nd ed., Springer-Verlag, New York, 1990, Theorem 6.19.</li>
+      </ol>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a href="../12-cusp-forms/">&larr; Lesson 12: The space of modular forms</a>
+        <span>Next: Hecke operators (coming soon)</span>
+      </nav>
+
+    </div>
+  </article>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
