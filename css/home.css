@@ -242,6 +242,14 @@ a.tool-card:hover {
 .index-cols li a { color: var(--color-primary); text-decoration: none; }
 .index-cols li a:hover { text-decoration: underline; }
 .index-cols li.soon { color: var(--color-text-faint); }
+.index-cols .index-tour { grid-column: span 2; }
+.index-cols .index-tour ul { columns: 2; column-gap: 1.6rem; }
+.index-cols .index-tour li { break-inside: avoid; }
+@media (max-width: 520px) {
+  .index-cols .index-tour { grid-column: auto; }
+  .index-cols .index-tour ul { columns: 1; }
+}
+.topic-subtitle { font-size: 1rem; font-weight: 600; color: var(--color-text-muted); margin: -0.6rem 0 0.9rem; }
 
 .topic { margin-bottom: 3rem; scroll-margin-top: 1.5rem; }
 .topic-title {
