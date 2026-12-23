@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 14: Hecke operators | From Euclid to Ramanujan</title>
+<meta name="description" content="Lesson 14 of a guided tour of Dr Phil's master's thesis: Hecke operators, the machines that act on modular forms, and how they prove that Ramanujan's tau(n) is multiplicative. Watch T_n act on the coefficients of Delta." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23f2f4f6' stroke-width='1.6'/%3E%3Cpath d='M6 9 A11 11 0 0 1 26 9' fill='none' stroke='%2358d3c9' stroke-width='1.8'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wide">
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="Lesson 14 logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="6" height="6" rx="1.5" fill="var(--c-c)" fill-opacity="0.35"/>
+        <rect x="13" y="5" width="6" height="6" rx="1.5" fill="var(--c-c)" fill-opacity="0.35"/>
+        <rect x="23" y="5" width="6" height="6" rx="1.5" fill="var(--c-c)" fill-opacity="0.35"/>
+        <rect x="8" y="21" width="6" height="6" rx="1.5" fill="var(--c-a)" fill-opacity="0.45"/>
+        <rect x="18" y="21" width="6" height="6" rx="1.5" fill="var(--c-a)" fill-opacity="0.45"/>
+        <path d="M6 11 C6 16 11 16 11 21 M16 11 C16 16 21 16 21 21 M26 11 C26 16 11 16 11 21" stroke="var(--c-c)" stroke-width="1.2" fill="none"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Lesson 14: Hecke operators</span>
+        <span class="brand-sub">From Euclid to Ramanujan, a guided tour</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-wrap">
+      <div class="chart-wrap">
+        <svg id="stage" aria-label="Diagram of a Hecke operator acting on the Fourier coefficients of a modular form. The top row shows coefficients of the form, the lower row the coefficients of the new form, with arrows showing which old coefficients make up each new one."></svg>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <div class="panel-section">
+        <h2 class="panel-title">Choose a modular form</h2>
+        <div class="choice" id="formBtns">
+          <button class="btn btn-ghost" type="button" data-f="D">&Delta;</button>
+          <button class="btn btn-ghost" type="button" data-f="E43">E&#8324;&sup3;</button>
+          <button class="btn btn-ghost" type="button" data-f="D2">&Delta;&sup2;</button>
+        </div>
+        <p class="mode-help">&Delta; and E&#8324;&sup3; both have weight 12; &Delta;&sup2; has weight 24.</p>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Choose the operator</h2>
+        <div class="choice six" id="nBtns">
+          <button class="btn btn-ghost" type="button" data-n="2">T&#8322;</button>
+          <button class="btn btn-ghost" type="button" data-n="3">T&#8323;</button>
+          <button class="btn btn-ghost" type="button" data-n="4">T&#8324;</button>
+          <button class="btn btn-ghost" type="button" data-n="5">T&#8325;</button>
+          <button class="btn btn-ghost" type="button" data-n="6">T&#8326;</button>
+          <button class="btn btn-ghost" type="button" data-n="7">T&#8327;</button>
+        </div>
+        <div class="nrow">
+          <span>or n =</span>
+          <button class="btn btn-ghost" type="button" id="nDown" aria-label="Smaller n">&minus;</button>
+          <input type="number" id="nIn" min="1" max="12" value="2" aria-label="n" />
+          <button class="btn btn-ghost" type="button" id="nUp" aria-label="Larger n">+</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">The tapped coefficient</h2>
+        <div class="readout"><p class="ro" id="roCalc"></p></div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Is the new form a multiple of the old?</h2>
+        <div class="readout"><p class="ro" id="roEigen"></p></div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Two operators in a row</h2>
+        <div class="nrow">
+          <span>T</span><input type="number" id="mC" min="1" max="12" value="2" aria-label="m" />
+          <span>after T</span><input type="number" id="nC" min="1" max="12" value="3" aria-label="n" />
+        </div>
+        <div class="presets" style="grid-template-columns: 1fr 1fr">
+          <button class="btn btn-ghost" type="button" id="compCo">No common factor</button>
+          <button class="btn btn-ghost" type="button" id="compSh">Sharing a factor</button>
+        </div>
+        <div class="readout"><p class="ro" id="roComp"></p></div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+
+      <p class="kicker">From Euclid to Ramanujan &middot; Lesson 14 of 18</p>
+      <h1>Hecke operators: why &tau; is multiplicative</h1>
+      <p class="lede">Ramanujan noticed in 1916 that &tau;(mn) = &tau;(m)&tau;(n). Mordell proved it a year later with a clever machine that takes a modular form and builds a new one. Hecke saw in 1937 how powerful that machine is. Feed it &Delta;, and the only thing it can do is multiply &Delta; by a number. That number turns out to be &tau;(n).</p>
+
+      <h2>Where we are</h2>
+      <p>
+        Lesson 12 showed that the cusp forms of weight 12 make a one-dimensional space: every one is a
+        multiple of &Delta;. Lesson 13 named the coefficients of &Delta;, &Delta;(z) = (2&pi;)&sup1;&sup2;&Sigma;&tau;(n)q<sup>n</sup>,
+        and listed Ramanujan's three observations. This lesson proves the first two. The thesis sets out
+        the road ahead in Section 7.3, and this lesson follows Sections 7.4 to 7.6.
+      </p>
+
+      <h2>Hecke's question</h2>
+      <p>
+        Hecke asked whether any other modular forms have multiplicative coefficients, and how many there
+        are (Section 7.3). His tool was a sequence of operators T&#8321;, T&#8322;, T&#8323;, &hellip;, now named after him.
+        As the thesis notes, Kronecker, Klein, Gierster and Hurwitz had studied such operators
+        earlier. Hecke was the first to see what they mean for modular forms.
+      </p>
+
+      <h2>What T<sub>n</sub> does</h2>
+      <p>
+        Take a modular form f of weight k. For each way of writing n = ad, and each b from 0 to d &minus; 1,
+        squeeze and shift the plane by z &#8614; (az + b)/d, and look at f there. Add up all these values, with
+        suitable weights (Proposition 7.5.9):
+      </p>
+      <p style="text-align:center"><strong>T<sub>n</sub>f(z) = n<sup>k&minus;1</sup> &Sigma; d<sup>&minus;k</sup> f((az + b)/d)</strong></p>
+      <p>
+        These maps come from the 2&times;2 integer matrices of determinant n (Definition 7.4.1), sorted into
+        families by the modular group (Lemma 7.4.4). For a prime p there are only p + 1 terms (Remark 7.5.11):
+      </p>
+      <p style="text-align:center"><strong>T<sub>p</sub>f(z) = p<sup>k&minus;1</sup>f(pz) + (1/p)[f(z/p) + f((z+1)/p) + &hellip; + f((z+p&minus;1)/p)]</strong></p>
+      <p>
+        The surprise is that the result is again a modular form of the same weight, and a cusp form if f
+        was (Theorem 7.5.6 and Corollary 7.5.14). Better still, its coefficients have a simple formula
+        (Theorem 7.5.13). If f = &Sigma; a(&nu;)q<sup>&nu;</sup>, then T<sub>n</sub>f = &Sigma; a<sub>n</sub>(&nu;)q<sup>&nu;</sup> with
+      </p>
+      <p style="text-align:center"><strong>a<sub>n</sub>(&nu;) = &Sigma; d<sup>k&minus;1</sup> a(n&nu;/d&sup2;),&nbsp; over every d dividing both n and &nu;</strong></p>
+      <p>
+        That is the picture on the page. Each new coefficient is a mix of old ones: mostly a(n&nu;), plus extra
+        terms when n and &nu; share a factor. In particular the q coefficient of T<sub>n</sub>f is just a(n).
+      </p>
+
+      <h2>Two operators in a row</h2>
+      <p>
+        Hecke operators can be combined, and they obey a multiplication rule. When m and n have no common
+        factor, applying T<sub>n</sub> and then T<sub>m</sub> is the same as applying T<sub>mn</sub> (Theorem 7.6.2).
+        In general (Theorem 7.6.5),
+      </p>
+      <p style="text-align:center"><strong>T<sub>m</sub>T<sub>n</sub> = &Sigma; d<sup>k&minus;1</sup> T<sub>mn/d&sup2;</sub>,&nbsp; over every d dividing both m and n</strong></p>
+      <p>
+        So the operators commute, and each T<sub>n</sub> is built from the T<sub>p</sub> for primes p (Corollary 7.6.7). The page
+        checks this rule on any form you choose.
+      </p>
+
+      <h2>The punchline</h2>
+      <p>Now put &Delta; into the machine. The argument is Mordell's (Example 7.10.2 and Theorem 7.10.3):</p>
+      <ol>
+        <li>T<sub>n</sub>&Delta; is a cusp form of weight 12. That space is one-dimensional, so T<sub>n</sub>&Delta; = &lambda;(n)&Delta; for some number &lambda;(n).</li>
+        <li>Compare the q coefficients. On the left it is a(n) = &tau;(n). On the right it is &lambda;(n)&tau;(1) = &lambda;(n). So &lambda;(n) = &tau;(n), and T<sub>n</sub>&Delta; = &tau;(n)&Delta;.</li>
+        <li>If m and n have no common factor, T<sub>mn</sub>&Delta; = T<sub>m</sub>(T<sub>n</sub>&Delta;) = &tau;(m)&tau;(n)&Delta;. But T<sub>mn</sub>&Delta; is also &tau;(mn)&Delta;. So &tau;(mn) = &tau;(m)&tau;(n).</li>
+        <li>The general rule with p = prime gives T<sub>p</sub>T<sub>p<sup>r</sup></sub> = T<sub>p<sup>r+1</sup></sub> + p&sup1;&sup1;T<sub>p<sup>r&minus;1</sup></sub>. Applied to &Delta;, that is Ramanujan's second observation.</li>
+      </ol>
+      <p>
+        On the page, choose &Delta; and any T<sub>n</sub>. Every ratio in the bottom row is the same number, &tau;(n).
+        The thesis puts it this way: this completes its aim, to put Mordell's proof into a modern setting
+        (Section 7.11). Ramanujan's third observation, the size bound, is a different matter. It needed
+        Deligne.
+      </p>
+
+      <h2>Why &Delta; is special</h2>
+      <p>
+        Now choose E&#8324;&sup3; or &Delta;&sup2;. The ratios scatter: T<sub>n</sub> does not just rescale them. E&#8324;&sup3; lives in the
+        two-dimensional space of all weight 12 forms, and &Delta;&sup2; in the two-dimensional space of weight 24 cusp
+        forms. There is room for T<sub>n</sub> to move them somewhere new. Step 1 of the punchline only works because
+        &Delta; has nowhere else to go. Which forms behave like &Delta; in bigger spaces is the subject of the next lesson.
+      </p>
+
+      <div class="for-maths">
+        <h2>For the mathematicians</h2>
+        <p>
+          The thesis defines T<sub>n</sub>f = n<sup>k/2&minus;1</sup>&Sigma; f|<sub>k</sub>M over representatives M of &Gamma;\H<sub>n</sub>, where
+          (f|<sub>k</sub>M)(z) = (det M)<sup>k/2</sup> f(Mz)/j(M,z)<sup>k</sup> (Notation 7.5.1, Definition 7.5.4). The upper
+          triangular matrices (a b; 0 d) with ad = n and 0 &le; b &lt; d form a set of representatives
+          (Lemma 7.4.4), so there are &sigma;&#8321;(n) of them. The coefficient formula of Theorem 7.5.13 comes
+          from the orthogonality of roots of unity, &Sigma;<sub>b</sub> e<sup>2&pi;i&nu;b/d</sup> = d or 0 (Lemma 7.5.12).
+        </p>
+        <p>
+          Applied to &Delta;, the composition rule of Theorem 7.6.5 becomes
+          &tau;(m)&tau;(n) = &Sigma;<sub>d | (m,n)</sub> d&sup1;&sup1;&tau;(mn/d&sup2;), the identity checked on the Lesson 13 page. By
+          Theorem 9.1.5 it is equivalent to the Euler product for &Sigma;&tau;(n)n<sup>&minus;s</sup>.
+        </p>
+      </div>
+
+      <h2>Something to think about</h2>
+      <p>
+        The weight 12 forms make a two-dimensional space, with basis E&#8324;&sup3; and &Delta;. So T&#8322; acts on it like a
+        2&times;2 matrix. One eigenvector is &Delta;, with eigenvalue &tau;(2) = &minus;24. Use the page to write T&#8322;E&#8324;&sup3; as a
+        combination of E&#8324;&sup3; and &Delta;. Can you find the other eigenvector, and its eigenvalue?
+      </p>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Philip Bos, <em>On Ramanujan's &tau;-function, Modular Forms and Hecke Operators</em>, MSc thesis, School of Mathematics and Statistics, University of Sydney, 2017, Sections 7.3 to 7.6, 7.10 and 7.11, and Theorem 9.1.5.</li>
+        <li>L. J. Mordell, On Mr Ramanujan's empirical expansions of modular functions, <em>Proceedings of the Cambridge Philosophical Society</em> 19 (1917), 117&ndash;124.</li>
+        <li>E. Hecke, &Uuml;ber Modulfunktionen und die Dirichletschen Reihen mit Eulerscher Produktentwicklung I, II, <em>Mathematische Annalen</em> 114 (1937), 1&ndash;28 and 316&ndash;357.</li>
+        <li>T. M. Apostol, <em>Modular Functions and Dirichlet Series in Number Theory</em>, 2nd ed., Springer-Verlag, New York, 1990, Chapter 6.</li>
+      </ol>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a href="../13-ramanujan-tau/">&larr; Lesson 13: Ramanujan's &tau;(n)</a>
+        <span>Next: Hecke-forms (coming soon)</span>
+      </nav>
+
+    </div>
+  </article>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
