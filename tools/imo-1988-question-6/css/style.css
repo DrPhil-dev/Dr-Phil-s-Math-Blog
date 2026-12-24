@@ -612,3 +612,25 @@
   .step-text { min-height: 7.8em; }
   #fig text { font-size: 22px; }
 }
+
+/* ---------- the proof at a glance ---------- */
+
+.glance { border-top: 1px solid var(--color-divider); background: var(--color-surface); padding: 3.5rem 1.5rem; }
+.glance-inner { max-width: 1040px; margin: 0 auto; }
+.glance h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; }
+.glance-lede { color: var(--color-text-muted); margin: 0.5rem 0 1.8rem; }
+.glance-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.2rem; align-items: center; }
+.glance-fig { width: 100%; background: var(--color-bg); border-radius: var(--radius-md); }
+.glance-fig text { font: 500 18px var(--font-body); paint-order: stroke; stroke: var(--color-bg); stroke-width: 5px; stroke-linejoin: round; }
+.glance-notes { list-style: none; display: grid; gap: 1.3rem; }
+.glance h3 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.3rem; }
+.glance h3 i { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.glance-notes p, .glance-pair p { font-size: 0.95rem; line-height: 1.55; color: var(--color-text-muted); }
+.glance-end { margin: 2rem 0; padding: 1.2rem 1.4rem; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); font-size: 1.15rem; line-height: 1.5; }
+.glance-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem; }
+.glance-pair .nums { font-family: var(--font-mono); font-size: 0.9rem; color: var(--color-text); margin-bottom: 0.3rem; }
+@media (max-width: 880px) {
+  .glance { padding: 2.5rem 1.25rem; }
+  .glance-grid, .glance-pair { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .glance-fig text { font-size: 23px; }
+}
