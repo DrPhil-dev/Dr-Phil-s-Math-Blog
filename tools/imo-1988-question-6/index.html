@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Staircase in Question 6: IMO 1988, Drawn</title>
+<meta name="description" content="Walk down a staircase of whole-number solutions on a hyperbola and see why a famous 1988 Olympiad quotient must always be a perfect square." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Ccircle cx='11' cy='20' r='6' fill='none' stroke='%2358d3c9' stroke-width='1.6'/%3E%3Ccircle cx='21' cy='20' r='4' fill='none' stroke='%23e3a548' stroke-width='1.6'/%3E%3Ccircle cx='24' cy='10' r='3' fill='none' stroke='%23e3a548' stroke-width='1.6'/%3E%3Cline x1='4' y1='27' x2='29' y2='4' stroke='%23f2f4f6' stroke-width='1.2'/%3E%3C/svg%3E" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand" aria-label="IMO 1988 Question 6 tool logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M2 30 L30 2" stroke="var(--color-text-faint)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <path d="M2 21 C 10 18, 13 14, 16 2" stroke="var(--c-a)" stroke-width="2"/>
+        <path d="M30 11 C 22 14, 19 18, 16 30" stroke="var(--c-a)" stroke-width="2"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">The Staircase in Question&nbsp;6</span>
+        <span class="brand-sub">IMO 1988, drawn on a hyperbola</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="../../">&larr; Dr Phil's Math Blog</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-wrap">
+      <svg id="fig" viewBox="-300 -300 600 600" role="img" aria-label="Hyperbola with a staircase of solutions"></svg>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-section">
+        <h2 class="panel-title">Six steps <span class="title-note" id="count"></span></h2>
+        <div aria-live="polite" aria-atomic="true">
+          <p class="step-title" id="ttl"></p>
+          <p class="step-text" id="cap"></p>
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn" id="back">Back</button>
+          <button type="button" class="btn" id="next">Next</button>
+        </div>
+      </div>
+      <div class="panel-section">
+        <h2 class="panel-title">Try it yourself</h2>
+        <div class="slide"><label for="q">Quotient q</label><input type="range" id="q" min="2" max="9" step="1" value="4" /><output id="qo" for="q">4</output></div>
+        <div class="slide" id="startrow"><label for="t">Start point</label><input type="range" id="t" min="0" max="100" step="1" value="100" /><span></span></div>
+        <button type="button" class="btn" id="zoom">Zoom out</button>
+      </div>
+      <div class="panel-section">
+        <h2 class="panel-title">What you are seeing</h2>
+        <p class="verdict" id="ver" aria-live="polite"></p>
+        <p class="seq" id="seq"></p>
+      </div>
+    </aside>
+  </main>
+
+  <article class="writeup">
+    <div class="writeup-inner">
+      <p class="kicker">Proof</p>
+      <h1>The Staircase in Question 6</h1>
+      <p class="lede">Question 6 of the 1988 International Mathematical Olympiad, held in Australia, has a famous reputation for difficulty. Contestants averaged 0.634 marks out of 7. Yet there is a proof you can see: a staircase, a gate, and no way past the gate.</p>
+
+      <h2>The problem</h2>
+      <p>Let a and b be positive whole numbers for which ab + 1 divides a&sup2; + b&sup2;. Show that the quotient</p>
+      <p class="eq">q = (a&sup2; + b&sup2;) / (ab + 1)</p>
+      <p>is a perfect square. For example, a = 8 and b = 30 give 964 / 241 = 4, which is 2&sup2;.</p>
+
+      <h2>Two easy cases first</h2>
+      <p>If a = b, then a&sup2; + 1 divides 2a&sup2;, so it also divides 2(a&sup2; + 1) &minus; 2a&sup2; = 2. That forces a = 1 and q = 1, a square. If q = 1 there is nothing to prove. So from here on take a &lt; b and q &ge; 2.</p>
+
+      <h2>1. Draw the curve</h2>
+      <p>Hold q fixed and forget, for a moment, that a and b are whole numbers. The points (x, y) with</p>
+      <p class="eq">x&sup2; + y&sup2; = q(xy + 1)</p>
+      <p>form a hyperbola (for q = 2, a pair of parallel lines). Our pair (a, b) is a grid point on its upper branch, the part above the line y = x. Solving for y, that branch is the graph of</p>
+      <p class="eq">f(x) = &frac12;(qx + &radic;((q&sup2; &minus; 4)x&sup2; + 4q))</p>
+      <p>The function f is continuous and always increasing, because the square root never changes as steeply as qx does. It also lies strictly above the line y = x: putting y = x in the equation gives (2 &minus; q)x&sup2; = q, which is impossible when q &ge; 2.</p>
+
+      <h2>2. Build the staircase</h2>
+      <p>Start at any x<sub>0</sub> and apply f again and again, forwards and backwards, to get</p>
+      <p class="eq">&hellip; &lt; x<sub>&minus;1</sub> &lt; x<sub>0</sub> &lt; x<sub>1</sub> &lt; x<sub>2</sub> &lt; &hellip;</p>
+      <p>Each point (x<sub>n</sub>, x<sub>n+1</sub>) lies on the branch. In the picture you go across to y = x, then up to the curve. The numbers run off to infinity in both directions, since if they settled down anywhere, that limit would be a point where f(x) = x, and there are none.</p>
+      <p>Now fix x<sub>n</sub>. Both of its neighbours, x<sub>n&minus;1</sub> and x<sub>n+1</sub>, are roots of the same quadratic, t&sup2; &minus; qx<sub>n</sub>t + (x<sub>n</sub>&sup2; &minus; q) = 0. The roots add up to qx<sub>n</sub>, so</p>
+      <p class="eq"><strong>x<sub>n&minus;1</sub> + x<sub>n+1</sub> = q&thinsp;x<sub>n</sub></strong></p>
+      <p>This is the key. If two consecutive numbers on the staircase are whole, so is the next, and the one before. A staircase through one grid point is made entirely of grid points.</p>
+
+      <h2>3. The gate</h2>
+      <p>Look at the red arc, where x &lt; 0 &lt; y. No grid point can be there. If x and y were whole numbers of opposite sign, then xy &le; &minus;1, so q(xy + 1) would be zero or negative, while x&sup2; + y&sup2; is positive.</p>
+
+      <h2>4. Nothing skips the gate</h2>
+      <p>Take the staircase through our grid point (a, b). It climbs from minus infinity to plus infinity, so at some step it changes sign: there is an n with x<sub>n</sub> &lt; 0 &le; x<sub>n+1</sub>. Both are whole numbers. By step 3, x<sub>n+1</sub> cannot be positive, so x<sub>n+1</sub> = 0. Put y = 0 in the equation of the curve and it says</p>
+      <p class="eq">x<sub>n</sub>&sup2; = q</p>
+      <p>So q is the square of a whole number. &#8718;</p>
+
+      <h2>Every solution, for free</h2>
+      <p>The picture proves more than the question asked. When q = k&sup2; with k &ge; 2, every whole-number solution with 0 &lt; a &lt; b sits on the one staircase 0, k, k&sup3;, and so on. For q = 4 it runs</p>
+      <p class="eq">0, 2, 8, 30, 112, 418, &hellip;</p>
+      <p>and any two neighbours after the 0 solve the problem: (2, 8), (8, 30), (30, 112), (112, 418).</p>
+
+      <h2>What is Vieta jumping?</h2>
+      <p>Walking down the staircase, one root of a quadratic to the other, is now called <em>Vieta jumping</em>, after Vi&egrave;te's formulas for the sum and product of the roots. The usual written solution is the same walk in algebra: take the smallest solution, jump once more, and get a contradiction unless q is a square.</p>
+
+      <h2>References</h2>
+      <p>The geometric argument follows the second solution in Marcin E. Kuczma, <em>International Mathematical Olympiads 1986&ndash;1999</em>, The Mathematical Association of America, 2003, pp. 41&ndash;43, with the details filled in. The average mark is from Kyle Wu, <a href="https://parabola.unsw.edu.au/sites/default/files/2024-05/vol60_no1_8.pdf" target="_blank" rel="noopener">Vieta jumping: visualization and intuition</a>, Parabola 60 (1), UNSW, 2024. For the link with quadratic number fields, see Franz Lemmermeyer, <a href="https://arxiv.org/abs/2601.15229" target="_blank" rel="noopener">Vieta jumping and small norms in quadratic number fields</a>, arXiv:2601.15229.</p>
+    </div>
+  </article>
+</div>
+
+<script src="../../js/home.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
